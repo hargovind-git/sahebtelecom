@@ -16,6 +16,7 @@
         <a href="{% url 'sales:list' %}">Sales</a>
         <a href="{% url 'sales:customers' %}">Customers</a>
         <a href="{% url 'inventory:list' %}">Stock</a>
+        <a href="{% url 'repairs:list' %}">Repairs</a>
         {% if user.is_owner %}<a href="{% url 'purchases:overview' %}">Buying</a>{% endif %}
         <a href="{% url 'purchases:buyback' %}">Old phones</a>
         {% if user.is_owner %}<a href="{% url 'capital:overview' %}">Your money</a>{% endif %}

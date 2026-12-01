@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}{{ job.number }} · Saheb Telecom{% endblock %}
+{% block content %}
+<p><a href="{% url 'repairs:list' %}">← Repairs</a></p>
+<h1>Job {{ job.number }}
+  <small class="tag">{{ job.get_job_status_display }}</small>
+  {% if job.is_cancelled %}<small class="tag warn">cancelled</small>{% endif %}
+</h1>
+<p class="muted">
+  Opened {{ job.opened_on|date:"j M Y" }} ·
+  <a href="{% url 'sales:customer' job.customer_id %}">{{ job.customer.name }}</a> ({{ job.customer.phone }})
+  {% if job.promised_by %} · Promise: {{ job.promised_by|date:"j M Y" }}{% endif %}
+</p>
+<div class="actions">
+  <a class="btn" href="{% url 'repairs:print' job.pk %}">Print job card</a>
+</div>
+
+<div class="grid2-auto">
+  <div>
+    <h2>Device</h2>
+    <p><strong>{{ job.device }}</strong>{% if job.imei %} · IMEI {{ job.imei }}{% endif %}</p>
+    <p>Problem: {{ job.reported_problem }}</p>
+    {% if job.internal_notes %}<p class="muted">Notes: {{ job.internal_notes }}</p>{% endif %}
+  </div>
+  <div class="tiles">
+    {% if job.estimate %}<div class="tile"><span>Quoted price</span><strong>{{ job.estimate|inr }}</strong></div>{% endif %}
+    <div class="tile"><span>Advance collected</span><strong>{{ job.deposit|inr }}</strong></div>
+    <div class="tile"><span>Balance due</span><strong>{{ balance_due|inr }}</strong></div>
+  </div>
+</div>
+
+<h2>Work done and parts used</h2>
+<table class="list"><thead><tr>
+  <th>Description</th><th class="num">Qty</th><th class="num">Charge</th><th class="num">Total</th>
+  {% if user.is_owner %}<th class="num">Your cost</th>{% endif %}
+  {% if can_edit %}<th></th>{% endif %}
+</tr></thead><tbody>
+{% for l in lines %}
+<tr>
+  <td>{{ l.description }}</td>
+  <td class="num">{{ l.qty }}</td>
+  <td class="num">{{ l.unit_price|inr }}</td>
+  <td class="num">{{ l.line_total|inr }}</td>
+  {% if user.is_owner %}<td class="num">{{ l.cost_total|inr }}</td>{% endif %}
+  {% if can_edit %}
+  <td>
+    <form method="post" action="{% url 'repairs:remove_line' job.pk l.pk %}">{% csrf_token %}
+      <button class="link danger" onclick="return confirm('Remove this line?')">Remove</button>
+    </form>
+  </td>
+  {% endif %}
+</tr>
+{% empty %}<tr><td colspan="6" class="muted">No work added yet.</td></tr>{% endfor %}
+{% if job.total %}
+<tr><td colspan="3"><strong>Total charged</strong></td>
+  <td class="num"><strong>{{ job.total|inr }}</strong></td>
+  {% if user.is_owner %}<td class="num">{{ job.cost_total|inr }}</td>{% endif %}
+  {% if can_edit %}<td></td>{% endif %}
+</tr>
+{% endif %}
+</tbody></table>
+{% if user.is_owner and job.total %}<p class="note">Profit on this job: <strong>{{ job.profit|inr }}</strong> (charged minus cost of parts).</p>{% endif %}
+
+{% if can_edit %}
+<form method="post" class="card">{% csrf_token %}
+  <input type="hidden" name="action" value="add_line">
+  <h2>Add work or a part</h2>
+  {% if line_form.non_field_errors %}<div class="error">{{ line_form.non_field_errors }}</div>{% endif %}
+  <div class="grid3">
+    {% include "capital/_field.html" with field=line_form.service %}
+    {% include "capital/_field.html" with field=line_form.variant %}
+    {% include "capital/_field.html" with field=line_form.qty %}
+    {% include "capital/_field.html" with field=line_form.unit_price %}
+  </div>
+  <button type="submit">Add line</button>
+</form>
+{% endif %}
+
+{% if status_form and can_edit %}
+<form method="post" class="card">{% csrf_token %}
+  <input type="hidden" name="action" value="set_status">
+  <h2>Update status</h2>
+  <div class="grid2-auto">
+    {% include "capital/_field.html" with field=status_form.job_status %}
+    <div><button type="submit" class="secondary">Update</button></div>
+  </div>
+</form>
+{% endif %}
+
+{% if deliver_form and can_edit and user.is_owner %}
+<form method="post" class="card">{% csrf_token %}
+  <input type="hidden" name="action" value="deliver">
+  <h2>Mark as delivered</h2>
+  {% if deliver_form.non_field_errors %}<div class="error">{{ deliver_form.non_field_errors }}</div>{% endif %}
+  {% if balance_due %}<p class="muted">Balance due from customer: <strong>{{ balance_due|inr }}</strong></p>{% endif %}
+  <div class="grid3">
+    {% include "capital/_field.html" with field=deliver_form.delivered_on %}
+    {% include "capital/_field.html" with field=deliver_form.payment_method %}
+    {% include "capital/_field.html" with field=deliver_form.payment_reference %}
+  </div>
+  <button type="submit">Mark delivered</button>
+</form>
+{% endif %}
+
+{% if user.is_owner and not job.is_cancelled and job.job_status != "delivered" %}
+<details class="cancel"><summary>Cancel this job</summary>
+<form method="post" action="{% url 'repairs:cancel' job.pk %}">{% csrf_token %}
+  <label>Why? <input name="reason" maxlength="200" required></label>
+  <button class="danger">Cancel job</button>
+</form>
+<p class="muted">Parts go back into stock and the customer's advance is reversed. The job stays in history.</p>
+</details>
+{% endif %}
+{% if job.is_cancelled %}<p class="muted">Cancelled: {{ job.cancel_reason }}</p>{% endif %}
+{% endblock %}

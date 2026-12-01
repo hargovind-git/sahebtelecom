@@ -1,0 +1,49 @@
+{% load static humanize_inr %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ job.number }} · {{ shop.trade_name }}</title>
+<link rel="stylesheet" href="{% static 'css/print.css' %}"><script src="{% static 'js/print.js' %}" defer></script></head>
+<body>
+<div class="toolbar"><button id="print-btn" type="button">Print / Save as PDF</button> <a href="{% url 'repairs:job' job.pk %}">Back</a></div>
+<main class="a4">
+  <header>
+    <div><h1>{{ shop.trade_name }}</h1>
+      <p>{{ shop.address|linebreaksbr }}</p>
+      <p>{% if shop.phone %}Phone {{ shop.phone }}{% endif %}{% if shop.website %}{% if shop.phone %} · {% endif %}{{ shop.website }}{% endif %}</p>
+      {% if shop.udyam_number %}<p>Udyam reg. no. {{ shop.udyam_number }}</p>{% endif %}</div>
+    <div class="right"><h2>REPAIR JOB CARD</h2>
+      <p>No. <strong>{{ job.number }}</strong></p>
+      <p>Date {{ job.opened_on|date:"d M Y" }}</p>
+      {% if job.promised_by %}<p>Ready by {{ job.promised_by|date:"d M Y" }}</p>{% endif %}
+      {% if job.is_cancelled %}<p class="cancelled">CANCELLED</p>{% endif %}</div>
+  </header>
+  <section class="to">
+    <strong>Customer:</strong> {{ job.customer.name }} · {{ job.customer.phone }}
+    {% if job.customer.address %}<br>{{ job.customer.address }}{% endif %}
+  </section>
+  <section class="device-box">
+    <strong>Device:</strong> {{ job.device }}{% if job.imei %} &nbsp;|&nbsp; IMEI: {{ job.imei }}{% endif %}<br>
+    <strong>Problem reported:</strong> {{ job.reported_problem }}
+  </section>
+  <table><thead><tr><th>#</th><th>Work / Parts</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>
+  {% for l in lines %}<tr>
+    <td>{{ forloop.counter }}</td>
+    <td>{{ l.description }}</td>
+    <td class="num">{{ l.qty }}</td>
+    <td class="num">{{ l.unit_price|inr }}</td>
+    <td class="num">{{ l.line_total|inr }}</td>
+  </tr>{% endfor %}
+  {% if not lines %}<tr><td colspan="5" style="color:#aaa;font-style:italic">Work details to be filled in</td></tr>{% endif %}
+  </tbody><tfoot>
+  {% if job.total %}<tr class="grand"><td colspan="4">Total</td><td class="num">{{ job.total|inr }}</td></tr>{% endif %}
+  {% if job.deposit %}<tr><td colspan="4">Advance collected</td><td class="num">{{ job.deposit|inr }}</td></tr>{% endif %}
+  {% if job.total %}<tr class="grand"><td colspan="4">Balance due on pickup</td><td class="num">{{ balance_due|inr }}</td></tr>{% endif %}
+  {% if job.estimate and not job.total %}<tr><td colspan="4">Quoted price (estimate)</td><td class="num">{{ job.estimate|inr }}</td></tr>{% endif %}
+  </tfoot></table>
+  {% if not shop.gst_enabled %}<p class="small">The seller is not registered under GST; no GST is charged.</p>{% endif %}
+  {% if shop.invoice_footer %}<p class="small">{{ shop.invoice_footer|linebreaksbr }}</p>{% endif %}
+  <footer>
+    <span>Customer signature: _________________________</span>
+    <span class="sign">Technician</span>
+  </footer>
+</main>
+</body></html>

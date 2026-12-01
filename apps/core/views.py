@@ -161,6 +161,7 @@ def reports(request):
 
 @login_required
 def dashboard(request):
+    from apps.repairs.services import repairs_summary
     from apps.sales.services import sales_summary
 
     today = timezone.localdate()
@@ -168,6 +169,8 @@ def dashboard(request):
     context = {
         "sales_today": sales_summary(today, today),
         "sales_month": sales_summary(month_start, today),
+        "repairs_today": repairs_summary(today, today),
+        "repairs_month": repairs_summary(month_start, today),
         "business": BusinessSettings.load(),
         "money": ledger.cash_and_bank(end=today),
         "pl": ledger.income_statement(start=month_start, end=today),

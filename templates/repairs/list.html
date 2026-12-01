@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}Repairs · Saheb Telecom{% endblock %}
+{% block content %}
+<h1>Repairs</h1>
+<div class="actions">
+  <a class="btn" href="{% url 'repairs:new' %}">+ New job</a>
+  <a class="btn secondary" href="?from={{ today|date:'Y-m-d' }}">Today</a>
+  <a class="btn secondary" href="?from={{ yesterday|date:'Y-m-d' }}">Yesterday</a>
+  <a class="btn secondary" href="?from={{ month_start|date:'Y-m-d' }}&to={{ today|date:'Y-m-d' }}">This month</a>
+</div>
+<form method="get" class="search">
+  <input type="date" name="from" value="{{ start|date:'Y-m-d' }}" aria-label="From">
+  <input type="date" name="to" value="{{ end|date:'Y-m-d' }}" aria-label="To">
+  <input type="text" name="q" value="{{ q }}" placeholder="Customer or device" aria-label="Search">
+  <select name="status" aria-label="Status filter">
+    <option value="">All statuses</option>
+    {% for val, label in statuses %}<option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button>Show</button>
+</form>
+{% if summary.count %}<div class="tiles">
+  <div class="tile"><span>Jobs delivered</span><strong>{{ summary.count }}</strong></div>
+  <div class="tile"><span>Repair income</span><strong>{{ summary.total|inr }}</strong></div>
+  {% if user.is_owner %}<div class="tile"><span>Profit (parts only)</span><strong>{{ summary.profit|inr }}</strong><small>Income minus cost of parts used</small></div>{% endif %}
+</div>{% endif %}
+<table class="list"><thead><tr><th>Job</th><th>Date</th><th>Customer</th><th>Device</th><th>Status</th><th class="num">Charged</th></tr></thead><tbody>
+{% for job in jobs %}
+<tr class="{% if job.is_cancelled %}struck{% endif %}">
+  <td><a href="{% url 'repairs:job' job.pk %}">{{ job.number }}</a></td>
+  <td>{{ job.opened_on|date:"j M" }}</td>
+  <td>{{ job.customer.name }}</td>
+  <td>{{ job.device }}</td>
+  <td><span class="tag">{{ job.get_job_status_display }}</span></td>
+  <td class="num">{{ job.total|inr }}</td>
+</tr>
+{% empty %}<tr><td colspan="6" class="muted">No jobs in these dates.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}
