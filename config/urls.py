@@ -15,6 +15,7 @@ urlpatterns = [
     path("erp/sales/", include("apps.sales.urls")),
     path("erp/stock/", include("apps.inventory.urls")),
     path("erp/buying/", include("apps.purchases.urls")),
+    path("erp/repairs/", include("apps.repairs.urls")),
     path("erp/", include("apps.core.urls")),
 ]
 

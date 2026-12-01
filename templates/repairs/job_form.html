@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}New repair job · Saheb Telecom{% endblock %}
+{% block content %}
+<form method="post" class="card">{% csrf_token %}
+  <h1>Open a repair job</h1>
+  <p class="muted">Fill in the customer's details and what they brought in. You can add work and parts later.</p>
+  {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors }}</div>{% endif %}
+  <h2>Customer and device</h2>
+  <div class="grid3">
+    {% include "capital/_field.html" with field=form.opened_on %}
+    {% include "capital/_field.html" with field=form.promised_by %}
+    {% include "capital/_field.html" with field=form.customer_phone %}
+    {% include "capital/_field.html" with field=form.customer_name %}
+    {% include "capital/_field.html" with field=form.device %}
+    {% include "capital/_field.html" with field=form.imei %}
+  </div>
+  <div class="grid1">{% include "capital/_field.html" with field=form.reported_problem %}</div>
+  <h2>Pricing</h2>
+  <div class="grid3">
+    {% include "capital/_field.html" with field=form.estimate %}
+    {% include "capital/_field.html" with field=form.deposit %}
+    {% include "capital/_field.html" with field=form.deposit_method %}
+  </div>
+  {% if lines %}
+  <h2>Work and parts (optional)</h2>
+  <p class="muted">You can also add these after the job is saved.</p>
+  {{ lines.management_form }}
+  <table class="list lines"><thead><tr><th>Service / labour</th><th>Part from stock</th><th>Qty</th><th>Charge (₹)</th></tr></thead><tbody>
+  {% for f in lines %}<tr>
+    <td>{{ f.service }}{{ f.non_field_errors }}</td>
+    <td>{{ f.variant }}</td>
+    <td>{{ f.qty }}</td>
+    <td>{{ f.unit_price }}</td>
+  </tr>{% endfor %}
+  </tbody></table>
+  {% endif %}
+  <button type="submit">Open job</button>
+</form>
+{% endblock %}
