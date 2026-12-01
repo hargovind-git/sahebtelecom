@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Saheb Telecom{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="muted">{{ month_start|date:"j M" }} to {{ today|date:"j M Y" }}</p>
+<div class="tiles">
+  <div class="tile"><span>Cash in hand</span><strong>₹{{ money.cash }}</strong></div>
+  <div class="tile"><span>Bank and UPI</span><strong>₹{{ money.bank }}</strong></div>
+  <div class="tile"><span>Revenue this month</span><strong>₹{{ pl.revenue }}</strong></div>
+  <div class="tile"><span>Gross profit</span><strong>₹{{ pl.gross_profit }}</strong></div>
+  <div class="tile"><span>Net profit</span><strong>₹{{ pl.net_profit }}</strong></div>
+</div>
+<p class="muted">Sales, purchases, repairs and reports arrive in the next phases.</p>
+{% endblock %}

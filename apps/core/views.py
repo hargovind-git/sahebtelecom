@@ -1,0 +1,90 @@
+import base64
+from datetime import date
+from io import BytesIO
+
+import qrcode
+import qrcode.image.svg
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_GET
+from django_otp import login as otp_login
+from django_otp import user_has_device
+from django_otp.plugins.otp_totp.models import TOTPDevice
+
+from apps.ledger import services as ledger
+
+from . import audit
+from .forms import TokenForm
+from .models import BusinessSettings
+
+
+def _safe_next(request, default="core:dashboard"):
+    nxt = request.GET.get("next") or request.POST.get("next")
+    if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return nxt
+    return default
+
+
+@require_GET
+def home(request):
+    return render(request, "core/home.html", {"business": BusinessSettings.load()})
+
+
+@login_required
+def otp_setup(request):
+    """First login: link an authenticator app (Google Authenticator, Authy, Microsoft Authenticator)."""
+    if user_has_device(request.user, confirmed=True):
+        return redirect("core:otp_verify")
+    device = TOTPDevice.objects.filter(user=request.user, confirmed=False).first()
+    if device is None:
+        device = TOTPDevice.objects.create(user=request.user, name="Authenticator", confirmed=False)
+    form = TokenForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        if device.verify_token(form.cleaned_data["token"]):
+            device.confirmed = True
+            device.save()
+            otp_login(request, device)
+            audit.record("otp_setup", instance=request.user, summary="Two-factor login enabled")
+            messages.success(request, "Two-factor login is on.")
+            return redirect("core:dashboard")
+        form.add_error("token", "That code did not match. Check the phone's time and try again.")
+    img = qrcode.make(device.config_url, image_factory=qrcode.image.svg.SvgPathImage, box_size=8)
+    buf = BytesIO()
+    img.save(buf)
+    qr = "data:image/svg+xml;base64," + base64.b64encode(buf.getvalue()).decode()
+    secret = base64.b32encode(device.bin_key).decode().rstrip("=")
+    return render(request, "core/otp_setup.html", {"form": form, "qr": qr, "secret": secret})
+
+
+@login_required
+def otp_verify(request):
+    if request.user.is_verified():
+        return redirect(_safe_next(request))
+    if not user_has_device(request.user, confirmed=True):
+        return redirect("core:otp_setup")
+    form = TokenForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        for device in TOTPDevice.objects.filter(user=request.user, confirmed=True):
+            allowed, _ = device.verify_is_allowed()
+            if allowed and device.verify_token(form.cleaned_data["token"]):
+                otp_login(request, device)
+                return redirect(_safe_next(request))
+        form.add_error("token", "Wrong or expired code. Wait for a new code and try again.")
+        audit.record("login_failed", instance=request.user, summary="Wrong 2FA code")
+    return render(request, "core/otp_verify.html", {"form": form, "next": request.GET.get("next", "")})
+
+
+@login_required
+def dashboard(request):
+    today = date.today()
+    month_start = today.replace(day=1)
+    context = {
+        "business": BusinessSettings.load(),
+        "money": ledger.cash_and_bank(end=today),
+        "pl": ledger.income_statement(start=month_start, end=today),
+        "month_start": month_start,
+        "today": today,
+    }
+    return render(request, "core/dashboard.html", context)

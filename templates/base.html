@@ -1,0 +1,25 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Saheb Telecom{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{% if request.path|slice:':5' == '/erp/' %}{% url 'core:dashboard' %}{% else %}/{% endif %}">Saheb Telecom</a>
+    {% if user.is_authenticated and request.path|slice:':5' == '/erp/' %}
+      <nav>
+        <span class="muted">{{ user.get_full_name|default:user.username }}</span>
+        {% if user.is_owner %}<a href="{% url 'admin:index' %}">Data</a>{% endif %}
+        <form method="post" action="{% url 'core:logout' %}">{% csrf_token %}<button class="link">Log out</button></form>
+      </nav>
+    {% endif %}
+  </header>
+  <main class="wrap">
+    {% for m in messages %}<p class="flash {{ m.tags }}">{{ m }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

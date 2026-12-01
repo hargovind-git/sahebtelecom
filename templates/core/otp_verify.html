@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Two-factor code · Saheb Telecom{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">{% csrf_token %}
+  <h1>Enter your code</h1>
+  <p class="muted">Open your authenticator app and type the 6-digit code for Saheb Telecom.</p>
+  {{ form.token.errors }}
+  <label>{{ form.token.label }} {{ form.token }}</label>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit">Verify</button>
+</form>
+{% endblock %}

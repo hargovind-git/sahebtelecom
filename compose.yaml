@@ -1,0 +1,85 @@
+# Saheb Telecom on a Raspberry Pi 4 (4 GB).
+# Start: docker compose up -d   ·   Update: docker compose pull && docker compose up -d
+name: sahebtelecom
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: saheb
+      POSTGRES_USER: saheb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Tuned for 4 GB RAM and to reduce writes on an SD card.
+    command: >
+      postgres
+      -c shared_buffers=256MB
+      -c effective_cache_size=1GB
+      -c work_mem=8MB
+      -c maintenance_work_mem=64MB
+      -c max_connections=30
+      -c checkpoint_timeout=15min
+      -c max_wal_size=1GB
+      -c wal_compression=on
+      -c wal_buffers=8MB
+      -c logging_collector=off
+      -c log_min_duration_statement=1000
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saheb -d saheb"]
+      interval: 10s
+      retries: 5
+    mem_limit: 768m
+
+  app:
+    image: ${APP_IMAGE:-ghcr.io/owner/sahebtelecom:latest}
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - media:/app/media
+    mem_limit: 768m
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on: [app]
+    mem_limit: 128m
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    depends_on: [caddy]
+    mem_limit: 128m
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PGHOST: db
+      PGUSER: saheb
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: saheb
+    entrypoint: ["/bin/sh", "/deploy/backup.sh", "--loop"]
+    volumes:
+      - ./deploy:/deploy:ro
+      - ./backups:/backups
+      - media:/media:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 256m
+
+volumes:
+  pgdata:
+  media:

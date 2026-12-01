@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Set up two-factor login · Saheb Telecom{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">{% csrf_token %}
+  <h1>Protect your account</h1>
+  <ol>
+    <li>Install Google Authenticator or Microsoft Authenticator on your phone.</li>
+    <li>Scan this code with the app.</li>
+  </ol>
+  <img class="qr" src="{{ qr }}" alt="QR code for the authenticator app" width="240" height="240">
+  <p class="muted">Can't scan? Enter this key: <code>{{ secret }}</code></p>
+  <p>3. Type the 6-digit code the app shows.</p>
+  {{ form.token.errors }}
+  <label>{{ form.token.label }} {{ form.token }}</label>
+  <button type="submit">Turn on</button>
+</form>
+{% endblock %}
