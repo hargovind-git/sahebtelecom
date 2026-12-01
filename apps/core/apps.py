@@ -30,6 +30,6 @@ class CoreConfig(AppConfig):
                 request=request,
             )
 
-        user_logged_in.connect(on_login, dispatch_uid="audit-login")
-        user_logged_out.connect(on_logout, dispatch_uid="audit-logout")
-        user_login_failed.connect(on_failed, dispatch_uid="audit-login-failed")
+        user_logged_in.connect(on_login, dispatch_uid="audit-login", weak=False)
+        user_logged_out.connect(on_logout, dispatch_uid="audit-logout", weak=False)
+        user_login_failed.connect(on_failed, dispatch_uid="audit-login-failed", weak=False)
