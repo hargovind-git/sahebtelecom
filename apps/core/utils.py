@@ -13,7 +13,7 @@ def client_ip(request) -> str:
     if not ip:
         forwarded = meta.get("HTTP_X_FORWARDED_FOR", "")
         ip = forwarded.split(",")[0].strip() if forwarded else ""
-    return ip or meta.get("REMOTE_ADDR", "") or "unknown"
+    return ip or meta.get("REMOTE_ADDR", "") or "0.0.0.0"
 
 
 def financial_year_label(d: date) -> str:

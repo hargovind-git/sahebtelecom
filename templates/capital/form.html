@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Saheb Telecom{% endblock %}
+{% block content %}
+<p><a href="{% url 'capital:overview' %}">← Your money</a></p>
+<form method="post" class="card narrow wide-form">{% csrf_token %}
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ intro }}</p>
+  {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}{% include "capital/_field.html" %}{% endfor %}
+  <button type="submit">Save</button>
+</form>
+{% endblock %}

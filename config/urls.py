@@ -11,6 +11,7 @@ admin.site.index_title = "Data administration"
 urlpatterns = [
     path("", core_views.home, name="home"),
     path("erp/admin/", admin.site.urls),
+    path("erp/money/", include("apps.capital.urls")),
     path("erp/", include("apps.core.urls")),
 ]
 

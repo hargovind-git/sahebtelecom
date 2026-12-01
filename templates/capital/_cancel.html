@@ -1,0 +1,10 @@
+{% if not record.is_cancelled %}
+<details class="cancel">
+  <summary>Cancel</summary>
+  <form method="post" action="{% url 'capital:cancel' kind record.pk %}">{% csrf_token %}
+    <input type="hidden" name="back" value="{{ request.path }}">
+    <label>Why? <input name="reason" maxlength="200" required></label>
+    <button type="submit" class="danger">Cancel this entry</button>
+  </form>
+</details>
+{% else %}<span class="muted">Cancelled: {{ record.cancel_reason }}</span>{% endif %}
