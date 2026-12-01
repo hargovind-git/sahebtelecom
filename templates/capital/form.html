@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} · Saheb Telecom{% endblock %}
 {% block content %}
-<p><a href="{% url 'capital:overview' %}">← Your money</a></p>
+<p><a href="{% if back %}{% url back %}{% else %}{% url 'capital:overview' %}{% endif %}">← Back</a></p>
 <form method="post" class="card narrow wide-form">{% csrf_token %}
   <h1>{{ title }}</h1>
   <p class="muted">{{ intro }}</p>

@@ -1,5 +1,3 @@
-from functools import wraps
-
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -7,21 +5,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from apps.core.permissions import owner_required
 from apps.ledger.services import LedgerError
 
 from . import forms, services
 from .metrics import owner_summary
 from .models import CapitalTransaction, Investment, Loan, LoanTransaction, OpeningBalance
-
-
-def owner_required(view):
-    @wraps(view)
-    def wrapped(request, *args, **kwargs):
-        if not request.user.is_owner:
-            raise PermissionDenied("Only the owner can see this page.")
-        return view(request, *args, **kwargs)
-
-    return wrapped
 
 
 def _save(request, form, service, success, redirect_to, **extra):

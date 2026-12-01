@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}{{ s.name }} · Saheb Telecom{% endblock %}
+{% block content %}
+<p><a href="{% url 'purchases:overview' %}">← Buying</a></p>
+<h1>{{ s.name }}</h1>
+<p class="muted">{{ s.phone }}{% if s.payment_terms_days %} · {{ s.payment_terms_days }} days credit{% endif %}</p>
+<div class="tiles"><div class="tile"><span>You owe them</span><strong>{{ due|inr }}</strong></div></div>
+<div class="actions"><a class="btn" href="{% url 'purchases:bill_new' %}?supplier={{ s.pk }}">+ Bill from {{ s.name }}</a></div>
+<div class="two-col">
+  <form method="post" class="card">{% csrf_token %}<input type="hidden" name="kind" value="pay"><h2>Pay them</h2>
+    {% if pay_form.non_field_errors %}<div class="error">{{ pay_form.non_field_errors }}</div>{% endif %}
+    {% for field in pay_form %}{% include "capital/_field.html" %}{% endfor %}<button type="submit">Save payment</button></form>
+  <form method="post" class="card">{% csrf_token %}<input type="hidden" name="kind" value="return"><h2>Return items to them</h2>
+    {% if return_form.non_field_errors %}<div class="error">{{ return_form.non_field_errors }}</div>{% endif %}
+    {% for field in return_form %}{% include "capital/_field.html" %}{% endfor %}<button type="submit">Save return</button></form>
+</div>
+<h2>Bills</h2>
+<table class="list"><thead><tr><th>Date</th><th>Bill</th><th class="num">Total</th></tr></thead><tbody>
+{% for b in bills %}<tr class="{% if b.is_cancelled %}struck{% endif %}"><td>{{ b.bill_date|date:"j M Y" }}</td><td><a href="{% url 'purchases:bill' b.pk %}">{{ b.number }}</a></td><td class="num">{{ b.total|inr }}</td></tr>
+{% empty %}<tr><td colspan="3" class="muted">None.</td></tr>{% endfor %}</tbody></table>
+<h2>Payments</h2>
+<table class="list"><thead><tr><th>Date</th><th>Via</th><th>Reference</th><th class="num">Amount</th></tr></thead><tbody>
+{% for p in payments %}<tr class="{% if p.is_cancelled %}struck{% endif %}"><td>{{ p.paid_on|date:"j M Y" }}</td><td>{{ p.payment_method }}</td><td>{{ p.reference }}</td><td class="num">{{ p.amount|inr }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">None.</td></tr>{% endfor %}</tbody></table>
+{% if returns %}<h2>Returns</h2>
+<table class="list"><thead><tr><th>Date</th><th>Item</th><th class="num">Pieces</th><th class="num">Dues reduced by</th></tr></thead><tbody>
+{% for r in returns %}<tr><td>{{ r.returned_on|date:"j M Y" }}</td><td>{{ r.variant.label }}</td><td class="num">{{ r.qty }}</td><td class="num">{{ r.credit_amount|inr }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% endblock %}

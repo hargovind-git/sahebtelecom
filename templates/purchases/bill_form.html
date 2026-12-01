@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Supplier bill · Saheb Telecom{% endblock %}
+{% block content %}
+<p><a href="{% url 'purchases:overview' %}">← Buying</a></p>
+<form method="post" class="card">{% csrf_token %}
+  <h1>Enter a supplier bill</h1>
+  <p class="muted">Stock goes up and what you owe the supplier goes up. If you paid now, enter it below.</p>
+  {% if header.non_field_errors %}<div class="error">{{ header.non_field_errors }}</div>{% endif %}
+  <div class="grid3">{% for field in header %}{% include "capital/_field.html" %}{% endfor %}</div>
+  <h2>Items</h2>
+  {{ lines.management_form }}
+  {% if lines.non_form_errors %}<div class="error">{{ lines.non_form_errors }}</div>{% endif %}
+  <table class="list lines"><thead><tr><th>Item</th><th>Qty</th><th>Price per piece (₹)</th><th>IMEIs (phones)</th></tr></thead><tbody>
+  {% for f in lines %}<tr><td>{{ f.variant }}{{ f.non_field_errors }}</td><td>{{ f.qty }}</td><td>{{ f.unit_price }}</td><td>{{ f.imeis }}</td></tr>{% endfor %}
+  </tbody></table>
+  <p class="muted">Need more rows? Save this bill and enter a second one for the rest.</p>
+  <button type="submit">Save bill</button>
+</form>
+{% endblock %}
