@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}{{ bill.number }} · Saheb Telecom{% endblock %}
+{% block content %}
+<p><a href="{% url 'purchases:supplier' bill.supplier_id %}">← {{ bill.supplier.name }}</a></p>
+<h1>Bill {{ bill.number }}{% if bill.is_cancelled %} <small class="tag warn">cancelled</small>{% endif %}</h1>
+<p class="muted">{{ bill.bill_date|date:"j M Y" }} · {{ bill.supplier.name }}{% if bill.supplier_bill_no %} · their bill no. {{ bill.supplier_bill_no }}{% endif %}</p>
+<table class="list"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price each</th><th class="num">Cost each with delivery</th><th class="num">Amount</th></tr></thead><tbody>
+{% for l in lines %}<tr><td>{{ l.variant.label }}{% for s in l.serials.all %}<br><small class="muted">{{ s.number }}</small>{% endfor %}</td><td class="num">{{ l.qty }}</td><td class="num">{{ l.unit_price|inr }}</td><td class="num">{{ l.landed_unit_cost|inr }}</td><td class="num">{{ l.line_total|inr }}</td></tr>{% endfor %}
+<tr><td colspan="4">Delivery / transport</td><td class="num">{{ bill.freight|inr }}</td></tr>
+<tr><td colspan="4"><strong>Total added to stock</strong></td><td class="num"><strong>{{ bill.total|inr }}</strong></td></tr>
+</tbody></table>
+{% if bill.is_cancelled %}<p class="muted">Cancelled: {{ bill.cancel_reason }}</p>{% else %}
+<details class="cancel"><summary>Cancel this bill</summary>
+<form method="post" action="{% url 'purchases:bill_cancel' bill.pk %}">{% csrf_token %}<label>Why? <input name="reason" maxlength="200" required></label><button class="danger">Cancel bill</button></form>
+<p class="muted">Only possible while none of its items are sold and no payment is linked to it.</p></details>{% endif %}
+{% endblock %}

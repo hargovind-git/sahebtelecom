@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}Buying · Saheb Telecom{% endblock %}
+{% block content %}
+<h1>Buying from suppliers</h1>
+<div class="actions">
+  <a class="btn" href="{% url 'purchases:bill_new' %}">+ Supplier bill</a>
+  <a class="btn secondary" href="{% url 'purchases:supplier_new' %}">+ Supplier</a>
+  <a class="btn secondary" href="{% url 'purchases:buyback' %}">Old phones bought</a>
+</div>
+<div class="tiles"><div class="tile"><span>You owe suppliers in total</span><strong>{{ total_due|inr }}</strong></div></div>
+<h2>Suppliers</h2>
+<table class="list"><thead><tr><th>Supplier</th><th>Phone</th><th class="num">You owe</th></tr></thead><tbody>
+{% for s, due in dues %}<tr><td><a href="{% url 'purchases:supplier' s.pk %}">{{ s.name }}</a></td><td>{{ s.phone }}</td><td class="num">{{ due|inr }}</td></tr>
+{% empty %}<tr><td colspan="3" class="muted">No suppliers yet.</td></tr>{% endfor %}
+</tbody></table>
+<h2>Recent bills</h2>
+<table class="list"><thead><tr><th>Date</th><th>Bill</th><th>Supplier</th><th class="num">Total</th></tr></thead><tbody>
+{% for b in bills %}<tr class="{% if b.is_cancelled %}struck{% endif %}"><td>{{ b.bill_date|date:"j M Y" }}</td><td><a href="{% url 'purchases:bill' b.pk %}">{{ b.number }}</a>{% if b.supplier_bill_no %}<br><small class="muted">their no. {{ b.supplier_bill_no }}</small>{% endif %}</td><td>{{ b.supplier.name }}</td><td class="num">{{ b.total|inr }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">No bills yet.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

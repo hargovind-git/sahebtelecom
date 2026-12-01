@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}Stock · Saheb Telecom{% endblock %}
+{% block content %}
+<h1>Stock</h1>
+<form method="get" class="search"><input name="q" value="{{ q }}" placeholder="Search item name, code or IMEI" aria-label="Search"><button>Search</button></form>
+<div class="actions">
+  <a class="btn" href="{% url 'inventory:product_new' %}">+ Add item</a>
+  {% if user.is_owner %}<a class="btn" href="{% url 'purchases:bill_new' %}">+ Supplier bill</a>
+  <a class="btn secondary" href="{% url 'inventory:adjust' %}">Correct stock</a>
+  <a class="btn secondary" href="{% url 'inventory:starting' %}">Starting stock</a>{% endif %}
+  {% if low_count %}<a class="btn secondary" href="?low=1">{{ low_count }} running low</a>{% endif %}
+</div>
+{% if check and check.difference %}
+<p class="note">Your item list is worth {{ check.items|inr }}, but the stock value in your money records is {{ check.books|inr }}. <a href="{% url 'inventory:starting' %}">Fix this</a></p>
+{% endif %}
+<table class="list">
+  <thead><tr><th>Item</th><th>Category</th><th class="num">In stock</th><th class="num">Selling price</th>{% if user.is_owner %}<th class="num">Cost each</th><th class="num">Stock value</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for v in items %}
+  <tr><td><a href="{% url 'inventory:item' v.pk %}">{{ v.label }}</a>{% if v.product.track_serial %} <small class="tag">IMEI</small>{% endif %}<br><small class="muted">{{ v.sku }}</small></td>
+    <td>{{ v.product.category.name }}</td>
+    <td class="num">{{ v.qty_on_hand }}{% if v.is_low %} <small class="tag warn">low</small>{% endif %}</td>
+    <td class="num">{{ v.sale_price|inr }}</td>
+    {% if user.is_owner %}<td class="num">{{ v.avg_cost|inr }}</td><td class="num">{{ v.stock_value|inr }}</td>{% endif %}</tr>
+  {% empty %}<tr><td colspan="6" class="muted">No items yet. Click "Add item".</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

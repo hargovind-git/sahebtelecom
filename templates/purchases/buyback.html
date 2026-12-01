@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}Old phones bought · Saheb Telecom{% endblock %}
+{% block content %}
+<h1>Buy an old phone from a customer</h1>
+<form method="post" enctype="multipart/form-data" class="card narrow wide-form">{% csrf_token %}
+  <p class="muted">Always check an ID. The phone goes into stock as a used item at the price you paid.</p>
+  {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}{% include "capital/_field.html" %}{% endfor %}
+  <button type="submit">Save</button>
+</form>
+<h2>Phones bought</h2>
+<table class="list"><thead><tr><th>Date</th><th>Phone</th><th>Seller</th><th>ID</th><th class="num">Paid</th><th></th></tr></thead><tbody>
+{% for b in rows %}<tr class="{% if b.is_cancelled %}struck{% endif %}"><td>{{ b.bought_on|date:"j M Y" }}</td><td>{{ b.variant.label }}<br><small class="muted">{{ b.serial.number }}</small></td>
+<td>{{ b.seller.name }}<br><small class="muted">{{ b.seller.phone }}</small></td><td>{{ b.get_id_type_display }} …{{ b.id_number_last4 }}{% if b.id_proof and user.is_owner %}<br><a href="{% url 'purchases:buyback_id' b.pk %}">photo</a>{% endif %}</td>
+<td class="num">{{ b.amount|inr }}</td>
+<td>{% if user.is_owner and not b.is_cancelled %}<details class="cancel"><summary>Cancel</summary><form method="post" action="{% url 'purchases:buyback_cancel' b.pk %}">{% csrf_token %}<label>Why? <input name="reason" maxlength="200" required></label><button class="danger">Cancel</button></form></details>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">None yet.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

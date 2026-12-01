@@ -46,3 +46,10 @@ tr.struck td:last-child { text-decoration:none; }
 details.cancel summary { cursor:pointer; color:var(--bad); }
 @media (max-width:640px) { table.list { display:block; overflow-x:auto; } }
 @media (max-width:640px) { .top { flex-wrap:wrap; gap:8px; } .top nav { gap:10px; font-size:15px; flex-wrap:wrap; } .top nav .muted { display:none; } }
+.search { display:flex; gap:8px; margin:12px 0; } .search input { flex:1; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font-size:16px; }
+.tag { display:inline-block; font-size:11px; padding:1px 6px; border-radius:6px; border:1px solid var(--line); color:var(--muted); }
+.tag.warn { color:var(--bad); border-color:var(--bad); }
+.grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:0 16px; }
+table.lines select, table.lines input, table.lines textarea { width:100%; padding:8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font-size:15px; }
+.field textarea { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font-size:16px; }
+.field input[type=checkbox] { width:auto; }

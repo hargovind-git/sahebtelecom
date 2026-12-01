@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}{{ v.label }} · Saheb Telecom{% endblock %}
+{% block content %}
+<p><a href="{% url 'inventory:list' %}">← Stock</a></p>
+<h1>{{ v.label }}</h1>
+<p class="muted">{{ v.product.category.name }}{% if v.product.brand %} · {{ v.product.brand.name }}{% endif %} · code {{ v.sku }}</p>
+<div class="tiles">
+  <div class="tile"><span>In stock</span><strong>{{ v.qty_on_hand }}</strong>{% if v.is_low %}<small>Running low (warning at {{ v.reorder_level }})</small>{% endif %}</div>
+  <div class="tile"><span>Selling price</span><strong>{{ v.sale_price|inr }}</strong></div>
+  {% if user.is_owner %}<div class="tile"><span>Cost each (average)</span><strong>{{ v.avg_cost|inr }}</strong><small>What you paid on average, including delivery charges</small></div>
+  <div class="tile"><span>Stock value</span><strong>{{ v.stock_value|inr }}</strong></div>{% endif %}
+</div>
+{% if v.product.track_serial %}
+<h2>Pieces in stock</h2>
+<table class="list"><thead><tr><th>IMEI / serial</th><th>Condition</th>{% if user.is_owner %}<th class="num">Cost</th>{% endif %}</tr></thead><tbody>
+{% for s in serials %}<tr><td>{{ s.number }}{% if s.imei2 %}<br><small class="muted">{{ s.imei2 }}</small>{% endif %}</td><td>{{ s.get_condition_display }}</td>{% if user.is_owner %}<td class="num">{{ s.unit_cost|inr }}</td>{% endif %}</tr>
+{% empty %}<tr><td colspan="3" class="muted">None in stock.</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+{% if form %}
+<form method="post" class="card wide-form">{% csrf_token %}<h2>Prices and warning level</h2>
+{% for field in form %}{% include "capital/_field.html" %}{% endfor %}<button type="submit">Save</button></form>
+{% endif %}
+<h2>History</h2>
+<table class="list"><thead><tr><th>Date</th><th>What happened</th><th class="num">Pieces</th>{% if user.is_owner %}<th class="num">Cost each</th>{% endif %}<th class="num">Left after</th></tr></thead><tbody>
+{% for m in movements %}<tr><td>{{ m.moved_on|date:"j M Y" }}</td><td>{{ m.get_type_display }}{% if m.serial %}<br><small class="muted">{{ m.serial.number }}</small>{% endif %}</td><td class="num">{% if m.qty > 0 %}+{% endif %}{{ m.qty }}</td>{% if user.is_owner %}<td class="num">{{ m.unit_cost|inr }}</td>{% endif %}<td class="num">{{ m.qty_after }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">Nothing yet.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}Starting stock · Saheb Telecom{% endblock %}
+{% block content %}
+<p><a href="{% url 'inventory:list' %}">← Stock</a></p>
+<h1>Starting stock</h1>
+<p class="muted">Enter what is already on your shelf, item by item, at what you paid for it. These are dated {{ on|date:"j M Y" }}, the day before you started.</p>
+<div class="tiles">
+  <div class="tile"><span>Item list adds up to</span><strong>{{ check.items|inr }}</strong></div>
+  <div class="tile"><span>Starting balances said</span><strong>{{ check.books|inr }}</strong></div>
+  <div class="tile"><span>Difference</span><strong>{{ check.difference|inr }}</strong></div>
+</div>
+{% if check.difference %}
+<form method="post" action="{% url 'inventory:match_books' %}" class="note">{% csrf_token %}
+  When you have entered everything, press this to use the item list's total as your real stock value.
+  <button type="submit">Use item list total</button>
+</form>
+{% endif %}
+<form method="post" class="card narrow wide-form">{% csrf_token %}
+  <h2>Add starting stock</h2>
+  {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}{% include "capital/_field.html" %}{% endfor %}
+  <button type="submit">Add</button>
+</form>
+{% endblock %}
