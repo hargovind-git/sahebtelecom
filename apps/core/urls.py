@@ -11,4 +11,5 @@ urlpatterns = [
     path("2fa/setup/", views.otp_setup, name="otp_setup"),
     path("2fa/verify/", views.otp_verify, name="otp_verify"),
     path("", views.dashboard, name="dashboard"),
+    path("reports/", views.reports, name="reports"),
 ]

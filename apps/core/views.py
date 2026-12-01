@@ -18,6 +18,7 @@ from apps.ledger import services as ledger
 from . import audit
 from .forms import TokenForm
 from .models import BusinessSettings
+from .permissions import owner_required
 
 
 def _safe_next(request, default="core:dashboard"):
@@ -74,6 +75,88 @@ def otp_verify(request):
         form.add_error("token", "Wrong or expired code. Wait for a new code and try again.")
         audit.record("login_failed", instance=request.user, summary="Wrong 2FA code")
     return render(request, "core/otp_verify.html", {"form": form, "next": request.GET.get("next", "")})
+
+
+@login_required
+@owner_required
+def reports(request):
+    from datetime import date
+    from decimal import Decimal
+
+    from django.db.models import Sum
+
+    from apps.catalogue.models import ProductVariant
+    from apps.expenses.models import Expense
+    from apps.repairs.models import RepairJob
+    from apps.repairs.services import repairs_summary
+    from apps.sales.models import SalesInvoice, SalesLine
+    from apps.sales.services import sales_summary
+
+    today = timezone.localdate()
+
+    def _parse_date(key, default):
+        try:
+            return date.fromisoformat(request.GET.get(key, ""))
+        except (ValueError, TypeError):
+            return default
+
+    start = _parse_date("start", today.replace(day=1))
+    end = min(_parse_date("end", today), today)
+    if start > end:
+        start = end.replace(day=1)
+
+    sales = sales_summary(start, end)
+    repairs = repairs_summary(start, end)
+
+    expense_qs = Expense.objects.filter(expense_date__gte=start, expense_date__lte=end)
+    expense_total = expense_qs.aggregate(s=Sum("amount"))["s"] or Decimal("0")
+    expense_by_cat = expense_qs.values("category").annotate(total=Sum("amount")).order_by("-total")
+    cat_labels = dict(Expense.CATEGORIES)
+    expense_breakdown = [
+        {"label": cat_labels.get(r["category"], r["category"]), "total": r["total"]}
+        for r in expense_by_cat
+    ]
+
+    net_profit = (sales["profit"] + repairs["profit"]) - expense_total
+
+    active_repairs = RepairJob.objects.exclude(
+        job_status__in=[RepairJob.JobStatus.DELIVERED, RepairJob.JobStatus.CANCELLED]
+    ).count()
+
+    top_items = (
+        SalesLine.objects.filter(
+            invoice__status=SalesInvoice.Status.POSTED,
+            invoice__invoice_date__gte=start,
+            invoice__invoice_date__lte=end,
+            variant__isnull=False,
+        )
+        .values("description")
+        .annotate(qty=Sum("qty"), revenue=Sum("line_total"))
+        .order_by("-revenue")[:10]
+    )
+
+    low_stock = (
+        ProductVariant.objects.filter(deleted_at__isnull=True)
+        .select_related("product")
+        .extra(where=["qty_on_hand <= reorder_level OR qty_on_hand < 3"])
+        .order_by("qty_on_hand")[:20]
+    )
+    total_stock_value = ProductVariant.objects.aggregate(v=Sum("stock_value"))["v"] or Decimal("0")
+
+    return render(request, "core/reports.html", {
+        "start": start,
+        "end": end,
+        "today": today,
+        "sales": sales,
+        "repairs": repairs,
+        "active_repairs": active_repairs,
+        "expense_total": expense_total,
+        "expense_breakdown": expense_breakdown,
+        "net_profit": net_profit,
+        "top_items": top_items,
+        "low_stock": low_stock,
+        "total_stock_value": total_stock_value,
+    })
 
 
 @login_required
