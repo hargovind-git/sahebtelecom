@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}Reports · Saheb Telecom{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+
+<form method="get" class="filter-row">
+  <label>From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></label>
+  <label>To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></label>
+  <button type="submit" class="btn-sm">Apply</button>
+  <a class="btn-sm muted" href="?">This month</a>
+</form>
+
+<section class="report-section">
+  <h2>Summary for {{ start|date:"j M Y" }} – {{ end|date:"j M Y" }}</h2>
+  <div class="tiles">
+    <div class="tile">
+      <span>Sales revenue</span>
+      <strong>{{ sales.total|inr }}</strong>
+      <small>{{ sales.count }} bill{{ sales.count|pluralize }}</small>
+    </div>
+    <div class="tile">
+      <span>Profit on sales</span>
+      <strong>{{ sales.profit|inr }}</strong>
+      <small>After cost of items sold</small>
+    </div>
+    <div class="tile">
+      <span>Repair revenue</span>
+      <strong>{{ repairs.total|inr }}</strong>
+      <small>{{ repairs.count }} job{{ repairs.count|pluralize }} delivered</small>
+    </div>
+    <div class="tile">
+      <span>Profit on repairs</span>
+      <strong>{{ repairs.profit|inr }}</strong>
+      <small>After cost of parts used</small>
+    </div>
+    <div class="tile">
+      <span>Expenses</span>
+      <strong>{{ expense_total|inr }}</strong>
+      <small>Rent, salary, bills, etc.</small>
+    </div>
+    <div class="tile {% if net_profit >= 0 %}tile-green{% else %}tile-red{% endif %}">
+      <span>Net profit</span>
+      <strong>{{ net_profit|inr }}</strong>
+      <small>Sales profit + repair profit − expenses</small>
+    </div>
+  </div>
+</section>
+
+{% if expense_breakdown %}
+<section class="report-section">
+  <h2>Expenses by type</h2>
+  <table class="tbl">
+    <thead><tr><th>Type</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+    {% for row in expense_breakdown %}
+      <tr><td>{{ row.label }}</td><td class="num">{{ row.total|inr }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td><strong>Total</strong></td><td class="num"><strong>{{ expense_total|inr }}</strong></td></tr></tfoot>
+  </table>
+</section>
+{% endif %}
+
+{% if top_items %}
+<section class="report-section">
+  <h2>Top items sold</h2>
+  <table class="tbl">
+    <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Revenue</th></tr></thead>
+    <tbody>
+    {% for item in top_items %}
+      <tr><td>{{ item.description }}</td><td class="num">{{ item.qty }}</td><td class="num">{{ item.revenue|inr }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section class="report-section">
+  <h2>Repairs in progress</h2>
+  {% if active_repairs %}
+    <p><strong>{{ active_repairs }}</strong> job{{ active_repairs|pluralize }} waiting or in progress right now. <a href="{% url 'repairs:list' %}">See all →</a></p>
+  {% else %}
+    <p class="muted">No open repair jobs.</p>
+  {% endif %}
+</section>
+
+<section class="report-section">
+  <h2>Stock</h2>
+  <p class="muted">Total stock value: <strong>{{ total_stock_value|inr }}</strong></p>
+  {% if low_stock %}
+  <p>Items running low:</p>
+  <table class="tbl">
+    <thead><tr><th>Item</th><th class="num">In stock</th><th class="num">Reorder at</th></tr></thead>
+    <tbody>
+    {% for v in low_stock %}
+      <tr>
+        <td><a href="{% url 'inventory:item' v.pk %}">{{ v.label }}</a></td>
+        <td class="num {% if v.qty_on_hand == 0 %}text-danger{% endif %}">{{ v.qty_on_hand }}</td>
+        <td class="num">{{ v.reorder_level }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="muted">All items have enough stock.</p>
+  {% endif %}
+</section>
+{% endblock %}

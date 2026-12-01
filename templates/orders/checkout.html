@@ -1,0 +1,48 @@
+{% extends "base_public.html" %}
+{% block title %}Checkout – {{ business.trade_name }}{% endblock %}
+
+{% block content %}
+<section class="pub-section wrap">
+  <div class="two-col">
+    <div>
+      <h1>Place your order</h1>
+      {% if form.non_field_errors %}
+      <ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      {% endif %}
+
+      <form method="post" class="wide-form">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="field">
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+        </div>
+        {% endfor %}
+        <button class="btn" style="margin-top:8px">Confirm order →</button>
+      </form>
+    </div>
+
+    <div>
+      <h2>Order summary</h2>
+      <table class="list">
+        <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Total</th></tr></thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td>{{ item.variant.label }}</td>
+            <td class="num">{{ item.qty }}</td>
+            <td class="num">₹{{ item.line_total|floatformat:"0g" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2"><strong>Total</strong></td><td class="num"><strong>₹{{ total|floatformat:"0g" }}</strong></td></tr>
+        </tfoot>
+      </table>
+      <p class="muted" style="font-size:14px">We'll confirm your order by phone before dispatch.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

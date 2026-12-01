@@ -1,0 +1,44 @@
+{% extends "base_public.html" %}
+{% block title %}Contact Us – {{ business.trade_name }}{% endblock %}
+{% block meta_desc %}Contact Saheb Telecom – phone, WhatsApp, address and directions.{% endblock %}
+
+{% block content %}
+<section class="pub-hero pub-hero-sm">
+  <div class="wrap">
+    <h1>Find Us</h1>
+    <p class="pub-hero-sub">Walk in, call, or WhatsApp — whatever works for you.</p>
+  </div>
+</section>
+
+<section class="pub-section wrap">
+  <div class="contact-blocks">
+    <div class="card">
+      <h3>Visit the shop</h3>
+      {% if business.address %}
+      <p>{{ business.address }}</p>
+      {% else %}
+      <p class="muted">Address coming soon.</p>
+      {% endif %}
+      <p class="muted" style="margin-top:16px"><strong>Opening hours</strong><br>
+      Mon – Sat: 10 AM – 8 PM<br>
+      Sunday: 11 AM – 6 PM</p>
+    </div>
+
+    <div class="card">
+      <h3>Call or WhatsApp</h3>
+      {% if business.phone %}
+      <p><strong>Phone:</strong> <a href="tel:{{ business.phone }}">{{ business.phone }}</a></p>
+      {% endif %}
+      {% if business.whatsapp %}
+      <p><strong>WhatsApp:</strong> <a href="https://wa.me/{{ business.whatsapp|cut:'+' }}" rel="noopener noreferrer">{{ business.whatsapp }}</a></p>
+      <p style="margin-top:16px">
+        <a class="btn" href="https://wa.me/{{ business.whatsapp|cut:'+' }}?text=Hi+Saheb+Telecom" rel="noopener noreferrer">Open WhatsApp chat</a>
+      </p>
+      {% endif %}
+      {% if business.email %}
+      <p style="margin-top:12px"><strong>Email:</strong> <a href="mailto:{{ business.email }}">{{ business.email }}</a></p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

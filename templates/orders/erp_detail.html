@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.number }}{% endblock %}
+
+{% block content %}
+<p><a href="{% url 'orders:erp_list' %}">← All orders</a></p>
+<h1>{{ order.number }}</h1>
+
+<div class="two-col">
+  <div class="card">
+    <h3>Customer</h3>
+    <p><strong>Name:</strong> {{ order.customer_name }}</p>
+    <p><strong>Phone:</strong> <a href="tel:{{ order.customer_phone }}">{{ order.customer_phone }}</a></p>
+    <p><strong>Address:</strong><br>{{ order.customer_address }}</p>
+    {% if order.customer_note %}<p><strong>Note:</strong> {{ order.customer_note }}</p>{% endif %}
+    <p><strong>Payment:</strong> {{ order.get_payment_type_display }}</p>
+    <p><strong>Placed:</strong> {{ order.placed_at|date:"d M Y, h:i A" }}</p>
+  </div>
+
+  <div>
+    <div class="card">
+      <h3>Update status</h3>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="field">
+          {{ field.label_tag }}
+          {{ field }}
+        </div>
+        {% endfor %}
+        <button class="btn" style="margin-top:8px">Save</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<h2 style="margin-top:24px">Items</h2>
+<table class="list">
+  <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Subtotal</th></tr></thead>
+  <tbody>
+    {% for line in order.lines.all %}
+    <tr>
+      <td>{{ line.variant.label }}</td>
+      <td class="num">{{ line.qty }}</td>
+      <td class="num">₹{{ line.unit_price|floatformat:"0g" }}</td>
+      <td class="num">₹{{ line.line_total|floatformat:"0g" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><td colspan="3"><strong>Total</strong></td><td class="num"><strong>₹{{ order.total|floatformat:"0g" }}</strong></td></tr>
+  </tfoot>
+</table>
+{% endblock %}

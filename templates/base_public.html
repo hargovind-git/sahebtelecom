@@ -1,0 +1,54 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Saheb Telecom – Your Neighbourhood Mobile Shop{% endblock %}</title>
+  <meta name="description" content="{% block meta_desc %}Mobile repairing, screen replacement, battery replacement and mobile accessories in Muzaffarnagar, UP.{% endblock %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <header class="pub-header">
+    <div class="pub-header-inner wrap">
+      <a class="pub-brand" href="/">{{ business.trade_name }}</a>
+      <nav class="pub-nav">
+        <a href="/">Home</a>
+        <a href="/services/">Services</a>
+        <a href="/shop/">Shop</a>
+        <a href="/contact/">Contact</a>
+        {% if request.user.is_authenticated %}<a href="{% url 'core:dashboard' %}">ERP</a>{% endif %}
+      </nav>
+      {% if business.whatsapp %}
+      <a class="btn pub-wa" href="https://wa.me/{{ business.whatsapp|cut:'+' }}?text=Hi%2C+I+need+help+with+my+phone" rel="noopener noreferrer">WhatsApp us</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="pub-footer">
+    <div class="wrap pub-footer-inner">
+      <div>
+        <strong>{{ business.trade_name }}</strong>
+        {% if business.address %}<p class="muted">{{ business.address }}</p>{% endif %}
+      </div>
+      <div>
+        {% if business.phone %}<p><a href="tel:{{ business.phone }}">{{ business.phone }}</a></p>{% endif %}
+        {% if business.whatsapp %}<p><a href="https://wa.me/{{ business.whatsapp|cut:'+' }}" rel="noopener noreferrer">WhatsApp: {{ business.whatsapp }}</a></p>{% endif %}
+        {% if business.email %}<p><a href="mailto:{{ business.email }}">{{ business.email }}</a></p>{% endif %}
+      </div>
+      <div>
+        <nav class="pub-footer-nav">
+          <a href="/">Home</a>
+          <a href="/services/">Services</a>
+          <a href="/shop/">Shop</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+      </div>
+    </div>
+    <p class="pub-footer-copy muted">© {% now "Y" %} {{ business.trade_name }}. All rights reserved.</p>
+  </footer>
+</body>
+</html>

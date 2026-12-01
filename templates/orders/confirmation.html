@@ -1,0 +1,30 @@
+{% extends "base_public.html" %}
+{% block title %}Order Confirmed – {{ business.trade_name }}{% endblock %}
+
+{% block content %}
+<section class="pub-section wrap" style="text-align:center;max-width:600px;margin:0 auto">
+  <div style="font-size:48px;margin-bottom:16px">✓</div>
+  <h1>Thank you, {{ order.customer_name }}!</h1>
+  <p>Your order <strong>{{ order.number }}</strong> has been received.</p>
+
+  <div class="card" style="text-align:left;margin:24px 0">
+    <p><strong>Delivery to:</strong><br>{{ order.customer_address }}</p>
+    <p><strong>Phone:</strong> {{ order.customer_phone }}</p>
+    <p><strong>Payment:</strong> {{ order.get_payment_type_display }}</p>
+    <p><strong>Total:</strong> ₹{{ order.total|floatformat:"0g" }}</p>
+    {% if order.customer_note %}<p><strong>Your note:</strong> {{ order.customer_note }}</p>{% endif %}
+  </div>
+
+  <div class="note">
+    <p>We'll call you on <strong>{{ order.customer_phone }}</strong> to confirm before dispatching. Usually within a few hours during working hours.</p>
+  </div>
+
+  {% if business.whatsapp %}
+  <p style="margin-top:20px">
+    <a class="btn" href="https://wa.me/{{ business.whatsapp|cut:'+' }}?text=Hi%2C+my+order+number+is+{{ order.number }}" rel="noopener noreferrer">Message us about this order</a>
+  </p>
+  {% endif %}
+
+  <p style="margin-top:16px"><a href="{% url 'orders:shop' %}">Continue shopping →</a></p>
+</section>
+{% endblock %}

@@ -7,6 +7,8 @@
 <div class="tiles">
   <div class="tile"><span>Billed today</span><strong>{{ sales_today.total|inr }}</strong><small>{{ sales_today.count }} bill{{ sales_today.count|pluralize }}</small></div>
   <div class="tile"><span>Billed this month</span><strong>{{ sales_month.total|inr }}</strong><small>{{ sales_month.count }} bill{{ sales_month.count|pluralize }}</small></div>
+  {% if repairs_today.count %}<div class="tile"><span>Repairs delivered today</span><strong>{{ repairs_today.total|inr }}</strong><small>{{ repairs_today.count }} job{{ repairs_today.count|pluralize }}</small></div>{% endif %}
+  {% if repairs_month.count %}<div class="tile"><span>Repairs this month</span><strong>{{ repairs_month.total|inr }}</strong><small>{{ repairs_month.count }} job{{ repairs_month.count|pluralize }}</small></div>{% endif %}
   <div class="tile"><span>Cash in drawer</span><strong>{{ money.cash|inr }}</strong></div>
   <div class="tile"><span>Bank and UPI</span><strong>{{ money.bank|inr }}</strong></div>
   {% if user.is_owner %}
@@ -18,5 +20,5 @@
 <p class="note"><a href="{% url 'capital:overview' %}">Your money in the shop →</a> money you put in, took out, loans, investments and when you get your money back.</p>
 {% endif %}
 <p class="note"><a href="{% url 'sales:new' %}">+ New bill</a> · <a href="{% url 'sales:list' %}">Today's bills</a></p>
-<p class="muted">Repairs (job cards) come in the next phase.</p>
+<p class="note"><a href="{% url 'repairs:new' %}">+ New repair job</a> · <a href="{% url 'repairs:list' %}">All jobs</a></p>
 {% endblock %}
