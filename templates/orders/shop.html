@@ -1,0 +1,56 @@
+{% extends "base_public.html" %}
+{% block title %}Shop – {{ business.trade_name }}{% endblock %}
+{% block meta_desc %}Buy mobile accessories online from Saheb Telecom. Cables, earphones, cases, screen guards and more.{% endblock %}
+
+{% block content %}
+<section class="pub-hero pub-hero-sm">
+  <div class="wrap">
+    <h1>Shop online</h1>
+    <p class="pub-hero-sub">Order from home. We deliver to your door.</p>
+  </div>
+</section>
+
+<section class="pub-section wrap">
+  <div class="shop-toolbar">
+    <div class="shop-cats">
+      <a class="tag{% if not active_cat %} tag-active{% endif %}" href="?">All</a>
+      {% for cat in categories %}
+      <a class="tag{% if active_cat == cat.slug %} tag-active{% endif %}" href="?cat={{ cat.slug }}">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+    <a class="btn secondary" href="{% url 'orders:cart' %}">
+      Cart{% if cart_count %} ({{ cart_count }}){% endif %}
+    </a>
+  </div>
+
+  {% if variants %}
+  <div class="product-grid">
+    {% for v in variants %}
+    <div class="product-card">
+      <a class="product-name" href="{% url 'orders:product_detail' v.product.slug %}">{{ v.label }}</a>
+      {% if v.product.brand %}<span class="muted product-brand">{{ v.product.brand.name }}</span>{% endif %}
+      <div class="product-price">
+        ₹{{ v.sale_price|floatformat:"0g" }}
+        {% if v.mrp and v.mrp > v.sale_price %}
+        <span class="product-mrp">₹{{ v.mrp|floatformat:"0g" }}</span>
+        {% endif %}
+      </div>
+      {% if v.qty_on_hand <= 0 %}
+      <span class="tag tag-warn">Out of stock</span>
+      {% else %}
+      <form method="post" action="{% url 'orders:cart_add' v.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="btn" style="width:100%;margin-top:10px">Add to cart</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="note">
+    <p>No products are available online right now. Check back soon, or <a href="/contact/">contact us</a>.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

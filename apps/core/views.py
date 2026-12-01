@@ -30,7 +30,25 @@ def _safe_next(request, default="core:dashboard"):
 
 @require_GET
 def home(request):
-    return render(request, "core/home.html", {"business": BusinessSettings.load()})
+    from apps.catalogue.models import Service
+    return render(request, "core/home.html", {
+        "business": BusinessSettings.load(),
+        "services": Service.objects.alive()[:8],
+    })
+
+
+@require_GET
+def services_page(request):
+    from apps.catalogue.models import Service
+    return render(request, "core/services.html", {
+        "business": BusinessSettings.load(),
+        "services": Service.objects.alive(),
+    })
+
+
+@require_GET
+def contact_page(request):
+    return render(request, "core/contact.html", {"business": BusinessSettings.load()})
 
 
 @login_required

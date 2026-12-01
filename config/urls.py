@@ -10,6 +10,8 @@ admin.site.index_title = "Data administration"
 
 urlpatterns = [
     path("", core_views.home, name="home"),
+    path("services/", core_views.services_page, name="services"),
+    path("contact/", core_views.contact_page, name="contact"),
     path("erp/admin/", admin.site.urls),
     path("erp/money/", include("apps.capital.urls")),
     path("erp/sales/", include("apps.sales.urls")),
@@ -17,6 +19,7 @@ urlpatterns = [
     path("erp/buying/", include("apps.purchases.urls")),
     path("erp/repairs/", include("apps.repairs.urls")),
     path("erp/expenses/", include("apps.expenses.urls")),
+    path("shop/", include("apps.orders.urls")),
     path("erp/", include("apps.core.urls")),
 ]
 

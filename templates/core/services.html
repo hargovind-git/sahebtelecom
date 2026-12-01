@@ -1,0 +1,43 @@
+{% extends "base_public.html" %}
+{% block title %}Repair Services – {{ business.trade_name }}{% endblock %}
+{% block meta_desc %}Mobile repair services at Saheb Telecom – screen replacement, battery, charging port, speaker and more. Free estimate, genuine parts.{% endblock %}
+
+{% block content %}
+<section class="pub-hero pub-hero-sm">
+  <div class="wrap">
+    <h1>Repair Services</h1>
+    <p class="pub-hero-sub">We repair all major brands. Free estimate before we start any work. Most repairs done same day.</p>
+  </div>
+</section>
+
+<section class="pub-section wrap">
+  {% if services %}
+  <div class="services-grid">
+    {% for svc in services %}
+    <div class="service-card">
+      <strong>{{ svc.name }}</strong>
+      {% if svc.default_price %}<span class="service-price">From ₹{{ svc.default_price|floatformat:"0g" }}</span>{% endif %}
+      {% if svc.warranty_days %}<span class="tag">{{ svc.warranty_days }}-day warranty</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="note">
+    <p>We repair screens, batteries, charging ports, speakers, cameras and more for all major brands.</p>
+    <p>Call or WhatsApp us to describe the problem and get a free estimate.</p>
+  </div>
+  {% endif %}
+
+  <div class="contact-strip" style="margin-top:40px">
+    <div>
+      <h3>Not sure what's wrong?</h3>
+      <p class="muted">Bring it in — we'll diagnose for free and give you a quote before touching it.</p>
+    </div>
+    <div>
+      {% if business.whatsapp %}
+      <a class="btn" href="https://wa.me/{{ business.whatsapp|cut:'+' }}?text=Hi%2C+I+need+help+diagnosing+my+phone" rel="noopener noreferrer">Ask on WhatsApp</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
