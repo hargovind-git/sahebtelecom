@@ -1,8 +1,76 @@
-{% extends "base.html" %}
+{% extends "base_public.html" %}
+
 {% block content %}
-<section class="hero">
-  <h1>{{ business.trade_name }}</h1>
-  <p>Mobile repairing and mobile accessories.</p>
-  <p class="muted">Our new website is on its way.</p>
+<section class="pub-hero">
+  <div class="wrap">
+    <h1>Your neighbourhood<br>mobile shop</h1>
+    <p class="pub-hero-sub">Screen replacement, battery swap, charging port repairs and mobile accessories — done fast, at honest prices.</p>
+    <div class="actions">
+      {% if business.whatsapp %}
+      <a class="btn" href="https://wa.me/{{ business.whatsapp|cut:'+' }}?text=Hi%2C+I+need+a+repair" rel="noopener noreferrer">WhatsApp for a repair quote</a>
+      {% endif %}
+      <a class="btn secondary" href="/services/">See all services</a>
+    </div>
+  </div>
+</section>
+
+<section class="pub-section wrap">
+  <div class="badges">
+    <div class="badge">
+      <span class="badge-icon">✓</span>
+      <strong>Genuine Parts</strong>
+      <span class="muted">We only fit quality parts that last</span>
+    </div>
+    <div class="badge">
+      <span class="badge-icon">⚡</span>
+      <strong>Quick Turnaround</strong>
+      <span class="muted">Most repairs done same day</span>
+    </div>
+    <div class="badge">
+      <span class="badge-icon">💰</span>
+      <strong>Honest Prices</strong>
+      <span class="muted">Free estimate before we start</span>
+    </div>
+    <div class="badge">
+      <span class="badge-icon">🏪</span>
+      <strong>Trusted Local Shop</strong>
+      <span class="muted">Serving Muzaffarnagar since 2019</span>
+    </div>
+  </div>
+</section>
+
+{% if services %}
+<section class="pub-section pub-section-alt">
+  <div class="wrap">
+    <h2>What we repair</h2>
+    <p class="muted">Common repairs we do every day. Something else? Just ask on WhatsApp.</p>
+    <div class="services-grid">
+      {% for svc in services %}
+      <div class="service-card">
+        <strong>{{ svc.name }}</strong>
+        {% if svc.default_price %}<span class="service-price">From ₹{{ svc.default_price|floatformat:"0g" }}</span>{% endif %}
+        {% if svc.warranty_days %}<span class="tag">{{ svc.warranty_days }}-day warranty</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <p style="margin-top:20px"><a href="/services/">See full services list →</a></p>
+  </div>
+</section>
+{% endif %}
+
+<section class="pub-section wrap">
+  <div class="contact-strip">
+    <div>
+      <h2>Come and see us</h2>
+      {% if business.address %}<p class="muted">{{ business.address }}</p>{% endif %}
+      {% if business.phone %}<p><a href="tel:{{ business.phone }}">{{ business.phone }}</a></p>{% endif %}
+    </div>
+    <div>
+      {% if business.whatsapp %}
+      <a class="btn" href="https://wa.me/{{ business.whatsapp|cut:'+' }}" rel="noopener noreferrer">Message us on WhatsApp</a>
+      {% endif %}
+      <p style="margin-top:12px"><a href="/contact/">More ways to reach us →</a></p>
+    </div>
+  </div>
 </section>
 {% endblock %}
