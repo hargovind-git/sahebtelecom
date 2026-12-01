@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}{{ loan.lender }} loan · Saheb Telecom{% endblock %}
+{% block content %}
+<p><a href="{% url 'capital:overview' %}">← Your money</a></p>
+<h1>Loan from {{ loan.lender }}</h1>
+<div class="tiles">
+  <div class="tile"><span>Loan amount</span><strong>{{ loan.principal|inr }}</strong></div>
+  <div class="tile"><span>Still to repay</span><strong>{{ outstanding|inr }}</strong><small>Not counting future interest</small></div>
+  <div class="tile"><span>Interest rate</span><strong>{{ loan.interest_rate }}%</strong><small>per year</small></div>
+  {% if loan.emi_amount %}<div class="tile"><span>Monthly EMI</span><strong>{{ loan.emi_amount|inr }}</strong></div>{% endif %}
+</div>
+
+<div class="two-col">
+  <form method="post" class="card">{% csrf_token %}<input type="hidden" name="kind" value="received">
+    <h2>Loan money received</h2>
+    {% if received_form.non_field_errors %}<div class="error">{{ received_form.non_field_errors }}</div>{% endif %}
+    {% for field in received_form %}{% include "capital/_field.html" %}{% endfor %}
+    <button type="submit">Save</button>
+  </form>
+  <form method="post" class="card">{% csrf_token %}<input type="hidden" name="kind" value="payment">
+    <h2>EMI or repayment paid</h2>
+    {% if payment_form.non_field_errors %}<div class="error">{{ payment_form.non_field_errors }}</div>{% endif %}
+    {% for field in payment_form %}{% include "capital/_field.html" %}{% endfor %}
+    <button type="submit">Save</button>
+  </form>
+</div>
+
+<h2>History</h2>
+<table class="list">
+  <thead><tr><th>Date</th><th>What</th><th class="num">Reduces loan</th><th class="num">Interest</th><th>Via</th><th></th></tr></thead>
+  <tbody>
+  {% for record in transactions %}
+  <tr class="{% if record.is_cancelled %}struck{% endif %}"><td>{{ record.txn_date|date:"j M Y" }}</td><td>{{ record.get_type_display }}</td><td class="num">{{ record.principal_part|inr }}</td><td class="num">{{ record.interest_part|inr }}</td><td>{{ record.payment_method }}</td><td>{% include "capital/_cancel.html" with kind="loan" %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">Nothing recorded yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

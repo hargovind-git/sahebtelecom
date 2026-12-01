@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}Starting balances · Saheb Telecom{% endblock %}
+{% block content %}
+<p><a href="{% url 'capital:overview' %}">← Your money</a></p>
+{% if existing %}
+  <div class="card narrow wide-form">
+    <h1>Starting balances</h1>
+    <p>Set for <strong>{{ existing.as_of|date:"j M Y" }}</strong>.</p>
+    <table class="list">
+      <tr><td>Cash in the drawer</td><td class="num">{{ existing.cash|inr }}</td></tr>
+      <tr><td>Shop bank balance</td><td class="num">{{ existing.bank|inr }}</td></tr>
+      <tr><td>UPI / wallet</td><td class="num">{{ existing.upi_wallet|inr }}</td></tr>
+      <tr><td>Stock on the shelf</td><td class="num">{{ existing.stock_value|inr }}</td></tr>
+      <tr><td>Customers owe you</td><td class="num">{{ existing.customer_dues|inr }}</td></tr>
+      <tr><td>You owe suppliers</td><td class="num">{{ existing.supplier_dues|inr }}</td></tr>
+      <tr><td>Repair advances held</td><td class="num">{{ existing.customer_advances|inr }}</td></tr>
+      <tr><td><strong>Profit the shop kept before this date</strong></td><td class="num"><strong>{{ existing.retained_earnings|inr }}</strong></td></tr>
+    </table>
+    <p class="muted">The last line is worked out for you: it is what the shop is worth today, minus the money you put in, plus the money you took out.</p>
+    {% include "capital/_cancel.html" with record=existing kind="opening" %}
+  </div>
+{% else %}
+<form method="post" class="card narrow wide-form">{% csrf_token %}
+  <h1>Set starting balances</h1>
+  <ol class="muted">
+    <li>First add the money you put in, money you took out, loans and investments since 2017, with their real dates.</li>
+    <li>Then count what the shop has today and enter it here.</li>
+    <li>The system works out how much profit the shop kept before today. You do not need old sales records.</li>
+  </ol>
+  {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}{% include "capital/_field.html" %}{% endfor %}
+  <button type="submit">Save starting balances</button>
+</form>
+{% endif %}
+{% endblock %}

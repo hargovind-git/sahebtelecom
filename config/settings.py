@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "axes",
     "apps.core",
     "apps.ledger",
+    "apps.capital",
 ]
 
 MIDDLEWARE = [

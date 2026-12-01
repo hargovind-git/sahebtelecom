@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}Your money · Saheb Telecom{% endblock %}
+{% block content %}
+<h1>Your money in the shop</h1>
+<p class="muted">As of {{ s.as_of|date:"j M Y" }}{% if s.years_running %}, shop running {{ s.years_running }} years{% endif %}.</p>
+
+<div class="actions">
+  <a class="btn" href="{% url 'capital:money_in' %}">+ Money I put in</a>
+  <a class="btn" href="{% url 'capital:money_out' %}">− Money I took out</a>
+  <a class="btn" href="{% url 'capital:investment_new' %}">+ Investment</a>
+  <a class="btn" href="{% url 'capital:loan_new' %}">+ Loan</a>
+  {% if not opening %}<a class="btn secondary" href="{% url 'capital:opening' %}">Set starting balances</a>{% endif %}
+</div>
+
+<div class="tiles">
+  <div class="tile"><span>Money you put in</span><strong>{{ s.money_put_in|inr }}</strong><small>Your own money, including things you bought yourself for the shop</small></div>
+  <div class="tile"><span>Money you took out</span><strong>{{ s.money_taken_out|inr }}</strong><small>Taken for home or personal use</small></div>
+  <div class="tile"><span>Total profit so far</span><strong>{{ s.total_profit|inr }}</strong><small>What the shop earned after all costs{% if s.profit_before_system %} ({{ s.profit_before_system|inr }} before this system){% endif %}</small></div>
+  <div class="tile"><span>Return on your money</span><strong>{% if s.roi_total_pct is not None %}{{ s.roi_total_pct }}%{% else %}–{% endif %}</strong><small>{% if s.roi_per_year_pct is not None %}About {{ s.roi_per_year_pct }}% a year. {% endif %}Profit compared with the money you put in</small></div>
+  <div class="tile"><span>Got back in hand</span><strong>{% if s.money_back_pct is not None %}{{ s.money_back_pct }}%{% else %}–{% endif %}</strong><small>Of your money, actually taken back out so far</small></div>
+  <div class="tile"><span>Loans left to repay</span><strong>{{ s.loans_left_to_repay|inr }}</strong><small>Borrowed money. Never counted as profit</small></div>
+  <div class="tile"><span>Cash in drawer</span><strong>{{ s.cash|inr }}</strong></div>
+  <div class="tile"><span>Bank and UPI</span><strong>{{ s.bank|inr }}</strong></div>
+</div>
+<p class="note"><strong>When will I get my money back?</strong> {{ s.payback_text }}</p>
+
+<h2>Money in and out</h2>
+<table class="list">
+  <thead><tr><th>Date</th><th>What</th><th class="num">Amount</th><th>Via</th><th></th></tr></thead>
+  <tbody>
+  {% for record in capital %}
+    <tr class="{% if record.is_cancelled %}struck{% endif %}"><td>{{ record.txn_date|date:"j M Y" }}</td><td>{{ record.get_type_display }}{% if record.note %}<br><small class="muted">{{ record.note }}</small>{% endif %}</td><td class="num">{{ record.amount|inr }}</td><td>{{ record.payment_method }}</td><td>{% include "capital/_cancel.html" with kind="capital" %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">Nothing yet. Start with the money you put in when the shop opened in 2017.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2>Investments</h2>
+<table class="list">
+  <thead><tr><th>Date</th><th>What</th><th>Type</th><th class="num">Amount</th><th>Paid by</th><th></th></tr></thead>
+  <tbody>
+  {% for record in investments %}
+    <tr class="{% if record.is_cancelled %}struck{% endif %}"><td>{{ record.invest_date|date:"j M Y" }}</td><td>{{ record.name }}</td><td>{{ record.get_category_display }}</td><td class="num">{{ record.amount|inr }}</td><td>{% if record.funded_by == "owner" %}You{% else %}Shop ({{ record.payment_method }}){% endif %}</td><td>{% include "capital/_cancel.html" with kind="investment" %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">No investments yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2>Loans</h2>
+<table class="list">
+  <thead><tr><th>Lender</th><th>Started</th><th class="num">Loan amount</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for loan in loans %}
+    <tr><td><a href="{% url 'capital:loan_detail' loan.pk %}">{{ loan.lender }}</a></td><td>{{ loan.start_date|date:"j M Y" }}</td><td class="num">{{ loan.principal|inr }}</td><td>{{ loan.get_status_display }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">No loans.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+{% if opening %}
+<p class="muted">Starting balances set for {{ opening.as_of|date:"j M Y" }}. <a href="{% url 'capital:opening' %}">View</a></p>
+{% endif %}
+{% endblock %}

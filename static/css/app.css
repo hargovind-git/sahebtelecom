@@ -23,3 +23,26 @@ form { margin:0; }
 .tile strong { font-size:22px; }
 .qr { background:#fff; padding:8px; border-radius:8px; }
 .hero { text-align:center; padding:64px 0; }
+.tile small { display:block; color:var(--muted); font-size:13px; margin-top:4px; }
+.actions { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+.btn { display:inline-block; background:var(--accent); color:#fff; padding:10px 14px; border-radius:8px; text-decoration:none; }
+.btn.secondary { background:none; color:var(--accent); border:1px solid var(--accent); }
+button.danger { background:var(--bad); }
+.note { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); padding:12px 16px; border-radius:8px; }
+.wide-form { max-width:560px; }
+.field { margin:14px 0; }
+.field label, .field .label { display:block; font-weight:600; margin-bottom:4px; }
+.field small { display:block; margin-top:4px; }
+.field input, .field select { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font-size:16px; }
+.field input[type=radio] { width:auto; margin-right:6px; }
+.field ul { list-style:none; padding:0; margin:0; }
+.field ul label { font-weight:400; }
+table.list { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; margin-bottom:16px; }
+table.list th, table.list td { text-align:left; padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
+table.list .num { text-align:right; white-space:nowrap; }
+tr.struck td { text-decoration:line-through; color:var(--muted); }
+tr.struck td:last-child { text-decoration:none; }
+.two-col { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin:16px 0; }
+details.cancel summary { cursor:pointer; color:var(--bad); }
+@media (max-width:640px) { table.list { display:block; overflow-x:auto; } }
+@media (max-width:640px) { .top { flex-wrap:wrap; gap:8px; } .top nav { gap:10px; font-size:15px; flex-wrap:wrap; } .top nav .muted { display:none; } }

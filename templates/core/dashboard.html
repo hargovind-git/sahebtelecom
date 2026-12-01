@@ -1,14 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Dashboard · Saheb Telecom{% endblock %}
+{% load humanize_inr %}
+{% block title %}Home · Saheb Telecom{% endblock %}
 {% block content %}
-<h1>Dashboard</h1>
-<p class="muted">{{ month_start|date:"j M" }} to {{ today|date:"j M Y" }}</p>
+<h1>Today at a glance</h1>
+<p class="muted">This month: {{ month_start|date:"j M" }} to {{ today|date:"j M Y" }}</p>
 <div class="tiles">
-  <div class="tile"><span>Cash in hand</span><strong>₹{{ money.cash }}</strong></div>
-  <div class="tile"><span>Bank and UPI</span><strong>₹{{ money.bank }}</strong></div>
-  <div class="tile"><span>Revenue this month</span><strong>₹{{ pl.revenue }}</strong></div>
-  <div class="tile"><span>Gross profit</span><strong>₹{{ pl.gross_profit }}</strong></div>
-  <div class="tile"><span>Net profit</span><strong>₹{{ pl.net_profit }}</strong></div>
+  <div class="tile"><span>Cash in drawer</span><strong>{{ money.cash|inr }}</strong></div>
+  <div class="tile"><span>Bank and UPI</span><strong>{{ money.bank|inr }}</strong></div>
+  <div class="tile"><span>Sales this month</span><strong>{{ pl.revenue|inr }}</strong><small>Products and repairs billed</small></div>
+  {% if user.is_owner %}
+  <div class="tile"><span>Profit on items sold</span><strong>{{ pl.gross_profit|inr }}</strong><small>Sales minus what those items cost you</small></div>
+  <div class="tile"><span>Profit after all expenses</span><strong>{{ pl.net_profit|inr }}</strong><small>After rent, salary, bills and loan interest</small></div>
+  {% endif %}
 </div>
-<p class="muted">Sales, purchases, repairs and reports arrive in the next phases.</p>
+{% if user.is_owner %}
+<p class="note"><a href="{% url 'capital:overview' %}">Your money in the shop →</a> money you put in, took out, loans, investments and when you get your money back.</p>
+{% endif %}
+<p class="muted">Billing, purchases, stock and repairs come in the next phases.</p>
 {% endblock %}

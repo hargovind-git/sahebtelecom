@@ -11,6 +11,8 @@
     <a class="brand" href="{% if request.path|slice:':5' == '/erp/' %}{% url 'core:dashboard' %}{% else %}/{% endif %}">Saheb Telecom</a>
     {% if user.is_authenticated and request.path|slice:':5' == '/erp/' %}
       <nav>
+        <a href="{% url 'core:dashboard' %}">Home</a>
+        {% if user.is_owner %}<a href="{% url 'capital:overview' %}">Your money</a>{% endif %}
         <span class="muted">{{ user.get_full_name|default:user.username }}</span>
         {% if user.is_owner %}<a href="{% url 'admin:index' %}">Data</a>{% endif %}
         <form method="post" action="{% url 'core:logout' %}">{% csrf_token %}<button class="link">Log out</button></form>
