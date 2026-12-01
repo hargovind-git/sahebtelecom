@@ -1,0 +1,33 @@
+{% extends "base_public.html" %}
+{% block title %}{{ variant.label }} – {{ business.trade_name }}{% endblock %}
+
+{% block content %}
+<section class="pub-section wrap">
+  <p class="muted"><a href="{% url 'orders:shop' %}">← Back to shop</a></p>
+
+  <div class="product-detail">
+    <div>
+      <p class="muted">{{ variant.product.category.name }}{% if variant.product.brand %} · {{ variant.product.brand.name }}{% endif %}</p>
+      <h1 style="margin-top:4px">{{ variant.label }}</h1>
+      <div class="product-price-lg">
+        ₹{{ variant.sale_price|floatformat:"0g" }}
+        {% if variant.mrp and variant.mrp > variant.sale_price %}
+        <span class="product-mrp">MRP ₹{{ variant.mrp|floatformat:"0g" }}</span>
+        {% endif %}
+      </div>
+      {% if variant.product.description %}<p>{{ variant.product.description }}</p>{% endif %}
+
+      {% if variant.qty_on_hand <= 0 %}
+      <p class="tag tag-warn">Out of stock</p>
+      {% else %}
+      <form method="post" action="{% url 'orders:cart_add' variant.pk %}" style="margin-top:16px">
+        {% csrf_token %}
+        <label for="qty">Quantity</label>
+        <input type="number" id="qty" name="qty" value="1" min="1" max="{{ variant.qty_on_hand }}" style="width:80px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
+        <button class="btn" style="margin-top:12px;display:block;width:100%;max-width:260px">Add to cart</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

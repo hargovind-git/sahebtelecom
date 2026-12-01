@@ -19,6 +19,7 @@
         <a href="{% url 'repairs:list' %}">Repairs</a>
         {% if user.is_owner %}<a href="{% url 'purchases:overview' %}">Buying</a>{% endif %}
         <a href="{% url 'purchases:buyback' %}">Old phones</a>
+        {% if user.is_owner %}<a href="{% url 'orders:erp_list' %}">Orders</a>{% endif %}
         {% if user.is_owner %}<a href="{% url 'expenses:list' %}">Expenses</a>{% endif %}
         {% if user.is_owner %}<a href="{% url 'capital:overview' %}">Your money</a>{% endif %}
         <span class="muted">{{ user.get_full_name|default:user.username }}</span>

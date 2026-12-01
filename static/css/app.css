@@ -100,3 +100,17 @@ table.lines select, table.lines input, table.lines textarea { width:100%; paddin
   .pub-wa { margin-left:auto; }
   .contact-strip { grid-template-columns:1fr; }
 }
+
+/* ── Shop ──────────────────────────────────────────────────── */
+.shop-toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+.shop-cats { display:flex; gap:8px; flex-wrap:wrap; }
+.tag-active { background:var(--accent); color:#fff; border-color:var(--accent); }
+.product-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; }
+.product-card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+.product-name { font-weight:600; text-decoration:none; color:var(--ink); display:block; margin-bottom:4px; }
+.product-name:hover { color:var(--accent); }
+.product-brand { font-size:13px; display:block; margin-bottom:8px; }
+.product-price { font-size:1.1rem; font-weight:700; color:var(--good); margin:8px 0; }
+.product-mrp { font-size:0.9rem; font-weight:400; color:var(--muted); text-decoration:line-through; margin-left:6px; }
+.product-price-lg { font-size:1.6rem; font-weight:700; color:var(--good); margin:12px 0; }
+.product-detail { max-width:560px; }

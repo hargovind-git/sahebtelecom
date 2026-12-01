@@ -1,0 +1,52 @@
+{% extends "base_public.html" %}
+{% block title %}Your Cart – {{ business.trade_name }}{% endblock %}
+
+{% block content %}
+<section class="pub-section wrap">
+  <h1>Your cart</h1>
+
+  {% if items %}
+  <form method="post" action="{% url 'orders:cart_update' %}">
+    {% csrf_token %}
+    <table class="list">
+      <thead>
+        <tr><th>Item</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Subtotal</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>{{ item.variant.label }}</td>
+          <td class="num">₹{{ item.unit_price|floatformat:"0g" }}</td>
+          <td class="num">
+            <input type="number" name="qty_{{ item.variant.pk }}" value="{{ item.qty }}" min="1" max="{{ item.variant.qty_on_hand }}"
+              style="width:60px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right">
+          </td>
+          <td class="num">₹{{ item.line_total|floatformat:"0g" }}</td>
+          <td>
+            <form method="post" action="{% url 'orders:cart_remove' item.variant.pk %}">
+              {% csrf_token %}
+              <button class="link" style="color:var(--bad)">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="3"><strong>Total</strong></td><td class="num"><strong>₹{{ total|floatformat:"0g" }}</strong></td><td></td></tr>
+      </tfoot>
+    </table>
+    <button class="btn secondary">Update quantities</button>
+  </form>
+
+  <div class="actions" style="margin-top:20px">
+    <a class="btn" href="{% url 'orders:checkout' %}">Proceed to checkout</a>
+    <a class="btn secondary" href="{% url 'orders:shop' %}">Continue shopping</a>
+  </div>
+
+  {% else %}
+  <div class="note">
+    <p>Your cart is empty. <a href="{% url 'orders:shop' %}">Browse products →</a></p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
