@@ -17,6 +17,10 @@ class Customer(TimeStampedModel, SoftDeleteModel):
     alt_phone = models.CharField(max_length=15, blank=True, validators=[phone_validator])
     email = models.EmailField(blank=True)
     address = models.TextField(blank=True)
+    opening_due = models.DecimalField(
+        **MONEY, default=Decimal("0.00"),
+        help_text="Udhaar this customer already owed you on your start date (part of the starting balances total)",
+    )
     notes = models.CharField(max_length=255, blank=True)
 
     class Meta:

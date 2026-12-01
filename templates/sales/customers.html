@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}Customers · Saheb Telecom{% endblock %}
+{% block content %}
+<h1>Customers</h1>
+<form method="get" class="search"><input name="q" value="{{ q }}" placeholder="Search name or phone" aria-label="Search"><button>Search</button></form>
+<div class="actions"><a class="btn" href="{% url 'sales:customer_new' %}">+ Customer</a><a class="btn secondary" href="?udhaar=1">Only those with udhaar</a></div>
+<div class="tiles"><div class="tile"><span>Total udhaar to collect</span><strong>{{ total_due|inr }}</strong></div></div>
+<table class="list"><thead><tr><th>Name</th><th>Phone</th><th class="num">Udhaar</th></tr></thead><tbody>
+{% for c, due in rows %}<tr><td><a href="{% url 'sales:customer' c.pk %}">{{ c.name }}</a></td><td>{{ c.phone }}</td><td class="num">{% if due %}{{ due|inr }}{% else %}–{% endif %}</td></tr>
+{% empty %}<tr><td colspan="3" class="muted">No customers found.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}{{ inv.number }} · Saheb Telecom{% endblock %}
+{% block content %}
+<p><a href="{% url 'sales:list' %}">← Sales</a></p>
+<h1>Bill {{ inv.number }}{% if inv.is_cancelled %} <small class="tag warn">cancelled</small>{% endif %}</h1>
+<p class="muted">{{ inv.invoice_date|date:"j M Y" }} · {% if inv.customer %}<a href="{% url 'sales:customer' inv.customer_id %}">{{ inv.customer.name }}</a> ({{ inv.customer.phone }}){% else %}Walk-in customer{% endif %}</p>
+<div class="actions"><a class="btn" href="{% url 'sales:print' inv.pk %}">Print / PDF</a>{% if inv.customer and due %}<a class="btn secondary" href="{% url 'sales:customer' inv.customer_id %}">Receive udhaar</a>{% endif %}</div>
+<table class="list"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Discount</th><th class="num">Amount</th>{% if user.is_owner %}<th class="num">Your cost</th>{% endif %}</tr></thead><tbody>
+{% for l in lines %}<tr><td>{{ l.description }}{% if l.serial %}<br><small class="muted">IMEI {{ l.serial.number }}</small>{% endif %}{% if l.returned_qty %}<br><small class="tag warn">{{ l.returned_qty }} returned</small>{% endif %}</td><td class="num">{{ l.qty }}</td><td class="num">{{ l.unit_price|inr }}</td><td class="num">{{ l.discount|inr }}</td><td class="num">{{ l.line_total|inr }}</td>{% if user.is_owner %}<td class="num">{{ l.cost_total|inr }}</td>{% endif %}</tr>{% endfor %}
+{% if inv.bill_discount %}<tr><td colspan="4">Discount on bill</td><td class="num">−{{ inv.bill_discount|inr }}</td>{% if user.is_owner %}<td></td>{% endif %}</tr>{% endif %}
+{% if inv.round_off %}<tr><td colspan="4">Round off</td><td class="num">{{ inv.round_off|inr }}</td>{% if user.is_owner %}<td></td>{% endif %}</tr>{% endif %}
+<tr><td colspan="4"><strong>Total</strong></td><td class="num"><strong>{{ inv.total|inr }}</strong></td>{% if user.is_owner %}<td class="num">{{ inv.cost_total|inr }}</td>{% endif %}</tr>
+</tbody></table>
+{% if user.is_owner %}<p class="note">Profit on this bill: <strong>{{ inv.profit|inr }}</strong> (price minus what the items cost you).</p>{% endif %}
+<h2>Payments</h2>
+<table class="list"><tbody>
+{% for r in receipts %}<tr class="{% if r.is_cancelled %}struck{% endif %}"><td>{{ r.received_on|date:"j M Y" }}</td><td>{{ r.payment_method }}{% if r.reference %} · {{ r.reference }}{% endif %}</td><td class="num">{{ r.amount|inr }}</td></tr>
+{% empty %}<tr><td class="muted">Nothing paid at the counter.</td></tr>{% endfor %}
+<tr><td colspan="2"><strong>Still unpaid on this bill</strong></td><td class="num"><strong>{{ due|inr }}</strong></td></tr></tbody></table>
+{% if returns %}<h2>Returns</h2><table class="list"><tbody>{% for r in returns %}<tr><td>{{ r.returned_on|date:"j M Y" }}</td><td>{{ r.line.description }} × {{ r.qty }} ({{ r.get_restock_display|lower }})</td><td>{% if r.refund_method %}Paid back by {{ r.refund_method }}{% else %}Udhaar reduced{% endif %}</td><td class="num">{{ r.refund_amount|inr }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if return_form %}
+<form method="post" class="card wide-form">{% csrf_token %}<h2>Customer returned something</h2>
+{% if return_form.non_field_errors %}<div class="error">{{ return_form.non_field_errors }}</div>{% endif %}
+{% for field in return_form %}{% include "capital/_field.html" %}{% endfor %}<button type="submit">Save return</button></form>
+{% endif %}
+{% if user.is_owner and not inv.is_cancelled %}
+<details class="cancel"><summary>Cancel this bill (made by mistake)</summary>
+<form method="post" action="{% url 'sales:cancel' inv.pk %}">{% csrf_token %}<label>Why? <input name="reason" maxlength="200" required></label><button class="danger">Cancel bill</button></form>
+<p class="muted">Items go back into stock and any payment is undone. The bill stays in history, marked cancelled.</p></details>
+{% elif inv.is_cancelled %}<p class="muted">Cancelled: {{ inv.cancel_reason }}</p>{% endif %}
+{% endblock %}

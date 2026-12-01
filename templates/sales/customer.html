@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}{{ c.name }} · Saheb Telecom{% endblock %}
+{% block content %}
+<p><a href="{% url 'sales:customers' %}">← Customers</a></p>
+<h1>{{ c.name }}</h1>
+<p class="muted">{{ c.phone }}{% if c.address %} · {{ c.address }}{% endif %}</p>
+<div class="tiles"><div class="tile"><span>Udhaar (they owe you)</span><strong>{{ due|inr }}</strong></div></div>
+{% if due > 0 %}
+<form method="post" class="card wide-form">{% csrf_token %}<h2>Receive udhaar payment</h2>
+{% if form.non_field_errors %}<div class="error">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form %}{% include "capital/_field.html" %}{% endfor %}<button type="submit">Save</button></form>
+{% endif %}
+<h2>Bills</h2>
+<table class="list"><tbody>{% for i in invoices %}<tr class="{% if i.is_cancelled %}struck{% endif %}"><td><a href="{% url 'sales:invoice' i.pk %}">{{ i.number }}</a></td><td>{{ i.invoice_date|date:"j M Y" }}</td><td class="num">{{ i.total|inr }}</td></tr>
+{% empty %}<tr><td class="muted">No bills.</td></tr>{% endfor %}</tbody></table>
+<h2>Payments received</h2>
+<table class="list"><tbody>{% for r in receipts %}<tr class="{% if r.is_cancelled %}struck{% endif %}"><td>{{ r.received_on|date:"j M Y" }}</td><td>{{ r.payment_method }}{% if r.invoice %} · {{ r.invoice.number }}{% endif %}</td><td class="num">{{ r.amount|inr }}</td></tr>
+{% empty %}<tr><td class="muted">None.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

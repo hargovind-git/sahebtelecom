@@ -1,0 +1,32 @@
+{% load static humanize_inr %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ inv.number }} · {{ shop.trade_name }}</title>
+<link rel="stylesheet" href="{% static 'css/print.css' %}"><script src="{% static 'js/print.js' %}" defer></script></head>
+<body>
+<div class="toolbar"><button id="print-btn" type="button">Print / Save as PDF</button> <a href="{% url 'sales:invoice' inv.pk %}">Back</a></div>
+<main class="a4">
+  <header>
+    <div><h1>{{ shop.trade_name }}</h1>
+      <p>{{ shop.address|linebreaksbr }}</p>
+      <p>{% if shop.phone %}Phone {{ shop.phone }}{% endif %}{% if shop.website %}{% if shop.phone %} · {% endif %}{{ shop.website }}{% endif %}</p>
+      {% if shop.udyam_number %}<p>Udyam reg. no. {{ shop.udyam_number }}</p>{% endif %}
+      {% if shop.gst_enabled %}<p>GSTIN {{ shop.gstin }}</p>{% endif %}</div>
+    <div class="right"><h2>{% if shop.gst_enabled %}TAX INVOICE{% else %}INVOICE{% endif %}</h2>
+      <p>No. <strong>{{ inv.number }}</strong></p><p>Date {{ inv.invoice_date|date:"d M Y" }}</p>
+      {% if inv.is_cancelled %}<p class="cancelled">CANCELLED</p>{% endif %}</div>
+  </header>
+  <section class="to"><strong>Bill to:</strong> {% if inv.customer %}{{ inv.customer.name }} · {{ inv.customer.phone }}{% if inv.customer.address %}<br>{{ inv.customer.address }}{% endif %}{% else %}Walk-in customer{% endif %}</section>
+  <table><thead><tr><th>#</th><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Discount</th><th class="num">Amount</th></tr></thead><tbody>
+  {% for l in lines %}<tr><td>{{ forloop.counter }}</td><td>{{ l.description }}{% if l.serial %}<br><small>IMEI {{ l.serial.number }}</small>{% endif %}</td><td class="num">{{ l.qty }}</td><td class="num">{{ l.unit_price|inr }}</td><td class="num">{% if l.discount %}{{ l.discount|inr }}{% endif %}</td><td class="num">{{ l.line_total|inr }}</td></tr>{% endfor %}
+  </tbody><tfoot>
+  {% if inv.bill_discount %}<tr><td colspan="5">Discount</td><td class="num">−{{ inv.bill_discount|inr }}</td></tr>{% endif %}
+  {% if inv.round_off %}<tr><td colspan="5">Round off</td><td class="num">{{ inv.round_off|inr }}</td></tr>{% endif %}
+  <tr class="grand"><td colspan="5">Total</td><td class="num">{{ inv.total|inr }}</td></tr>
+  {% for r in receipts %}<tr><td colspan="5">Paid by {{ r.payment_method }}{% if r.reference %} ({{ r.reference }}){% endif %}</td><td class="num">{{ r.amount|inr }}</td></tr>{% endfor %}
+  {% if due %}<tr class="grand"><td colspan="5">Balance due</td><td class="num">{{ due|inr }}</td></tr>{% endif %}
+  </tfoot></table>
+  {% if not shop.gst_enabled %}<p class="small">The seller is not registered under GST; no GST is charged on this invoice.</p>{% endif %}
+  {% if shop.invoice_footer %}<p class="small">{{ shop.invoice_footer|linebreaksbr }}</p>{% endif %}
+  <footer><span>Thank you for shopping with {{ shop.trade_name }}.</span><span class="sign">Authorised signature</span></footer>
+</main>
+</body></html>

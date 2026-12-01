@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}New bill · Saheb Telecom{% endblock %}
+{% block content %}
+<form method="post" class="card">{% csrf_token %}
+  <h1>New bill</h1>
+  {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="grid3">{% for field in form.header_fields %}{% include "capital/_field.html" %}{% endfor %}</div>
+  <h2>Items and repair work</h2>
+  {{ rows.management_form }}
+  <table class="list lines"><thead><tr><th>Item</th><th>or repair work</th><th>IMEI (phones)</th><th>Qty</th><th>Price (₹)</th><th>Discount (₹)</th></tr></thead><tbody>
+  {% for f in rows %}<tr><td>{{ f.variant }}{{ f.non_field_errors }}</td><td>{{ f.service }}</td><td>{{ f.imei }}</td><td>{{ f.qty }}</td><td>{{ f.unit_price }}</td><td>{{ f.discount }}</td></tr>{% endfor %}
+  </tbody></table>
+  <p class="muted">Leave price empty to use the normal selling price. Phones: one per row with its IMEI.</p>
+  <h2>Payment</h2>
+  <p class="muted">Split across methods if needed. Anything not paid is saved as the customer's udhaar.</p>
+  <div class="grid3">{% for field in form.payment_fields %}{% include "capital/_field.html" %}{% endfor %}{% include "capital/_field.html" with field=form.reference %}</div>
+  <button type="submit">Save bill</button>
+</form>
+{% endblock %}
