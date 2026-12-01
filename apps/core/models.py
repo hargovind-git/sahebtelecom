@@ -126,7 +126,7 @@ class NumberSeries(models.Model):
     PREFIXES = {
         "journal": "JV",
         "sales_invoice": "INV",
-        "sales_return": "CN",
+        "sales_return": "RET",
         "receipt": "RCT",
         "purchase": "PUR",
         "purchase_return": "DN",

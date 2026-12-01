@@ -1,5 +1,4 @@
 import base64
-from datetime import date
 from io import BytesIO
 
 import qrcode
@@ -7,6 +6,7 @@ import qrcode.image.svg
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET
 from django_otp import login as otp_login
@@ -78,9 +78,13 @@ def otp_verify(request):
 
 @login_required
 def dashboard(request):
-    today = date.today()
+    from apps.sales.services import sales_summary
+
+    today = timezone.localdate()
     month_start = today.replace(day=1)
     context = {
+        "sales_today": sales_summary(today, today),
+        "sales_month": sales_summary(month_start, today),
         "business": BusinessSettings.load(),
         "money": ledger.cash_and_bank(end=today),
         "pl": ledger.income_statement(start=month_start, end=today),

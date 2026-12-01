@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load humanize_inr %}
+{% block title %}Sales · Saheb Telecom{% endblock %}
+{% block content %}
+<h1>Sales</h1>
+<div class="actions">
+  <a class="btn" href="{% url 'sales:new' %}">+ New bill</a>
+  <a class="btn secondary" href="?from={{ today|date:'Y-m-d' }}">Today</a>
+  <a class="btn secondary" href="?from={{ yesterday|date:'Y-m-d' }}">Yesterday</a>
+  <a class="btn secondary" href="?from={{ month_start|date:'Y-m-d' }}&to={{ today|date:'Y-m-d' }}">This month</a>
+</div>
+<form method="get" class="search"><input type="date" name="from" value="{{ start|date:'Y-m-d' }}" aria-label="From"><input type="date" name="to" value="{{ end|date:'Y-m-d' }}" aria-label="To"><button>Show</button></form>
+<div class="tiles">
+  <div class="tile"><span>Bills</span><strong>{{ summary.count }}</strong></div>
+  <div class="tile"><span>Sales</span><strong>{{ summary.total|inr }}</strong></div>
+  {% if user.is_owner %}<div class="tile"><span>Profit on these bills</span><strong>{{ summary.profit|inr }}</strong><small>Sales minus what the items cost you (before shop expenses)</small></div>{% endif %}
+</div>
+<table class="list"><thead><tr><th>Bill</th><th>Date</th><th>Customer</th><th class="num">Amount</th>{% if user.is_owner %}<th class="num">Profit</th>{% endif %}</tr></thead><tbody>
+{% for i in invoices %}<tr class="{% if i.is_cancelled %}struck{% endif %}"><td><a href="{% url 'sales:invoice' i.pk %}">{{ i.number }}</a></td><td>{{ i.invoice_date|date:"j M" }}</td><td>{{ i.customer.name|default:"Walk-in" }}</td><td class="num">{{ i.total|inr }}</td>{% if user.is_owner %}<td class="num">{{ i.profit|inr }}</td>{% endif %}</tr>
+{% empty %}<tr><td colspan="5" class="muted">No bills in these dates.</td></tr>{% endfor %}</tbody></table>
+{% endblock %}

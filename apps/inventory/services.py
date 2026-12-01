@@ -215,3 +215,20 @@ def match_books_to_items(*, on, user=None):
     else:
         lines = [Line("3030", debit=-diff, memo="Starting stock counted item by item"), Line("1200", credit=-diff)]
     return post_entry(entry_date=on, narration="Starting stock value matched to item list", lines=lines, source_type="stock_match", user=user)
+
+
+@transaction.atomic
+def return_in(variant, *, qty: int, unit_cost: Decimal, on, source_type, source_id, serial: SerialItem | None = None, note="") -> Decimal:
+    """A sold piece comes back onto the shelf at the cost it left with."""
+    if serial is not None:
+        v = _lock(variant)
+        item = SerialItem.objects.select_for_update().get(pk=serial.pk)
+        if item.status != SerialItem.Status.SOLD:
+            raise StockError(f"{item.number} is not marked as sold.")
+        item.status = SerialItem.Status.IN_STOCK
+        item.save(update_fields=["status", "updated_at"])
+        _move(v, on=on, type_=StockMovement.Type.SALE_RETURN, qty=1, value=item.unit_cost, source_type=source_type,
+              source_id=source_id, serial=item, note=note)
+        return item.unit_cost
+    return receive(variant, qty=qty, unit_cost=unit_cost, on=on, type_=StockMovement.Type.SALE_RETURN,
+                   source_type=source_type, source_id=source_id, note=note)

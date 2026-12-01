@@ -12,6 +12,9 @@
     {% if user.is_authenticated and request.path|slice:':5' == '/erp/' %}
       <nav>
         <a href="{% url 'core:dashboard' %}">Home</a>
+        <a href="{% url 'sales:new' %}">New bill</a>
+        <a href="{% url 'sales:list' %}">Sales</a>
+        <a href="{% url 'sales:customers' %}">Customers</a>
         <a href="{% url 'inventory:list' %}">Stock</a>
         {% if user.is_owner %}<a href="{% url 'purchases:overview' %}">Buying</a>{% endif %}
         <a href="{% url 'purchases:buyback' %}">Old phones</a>
