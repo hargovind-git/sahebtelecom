@@ -1,0 +1,22 @@
+# Local testing override — run on your own computer before deploying to the Pi.
+# Usage: docker compose -f compose.yaml -f compose.local.yml up -d --build
+#
+# Differences from the Pi setup:
+#   - Builds the image from source instead of pulling from GitHub
+#   - Opens the app at http://localhost:8080
+#   - Cloudflare Tunnel is disabled (not needed locally)
+#   - Media files stored in a local folder instead of a named volume
+
+services:
+  app:
+    build: .
+    image: sahebtelecom-local
+    # No mem_limit on a laptop/desktop
+
+  caddy:
+    ports:
+      - "8080:80"
+
+  cloudflared:
+    # Disable the tunnel for local testing — no token needed
+    profiles: ["tunnel"]
