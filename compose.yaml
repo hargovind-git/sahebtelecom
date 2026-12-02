@@ -33,7 +33,7 @@ services:
     mem_limit: 768m
 
   app:
-    image: ${APP_IMAGE:-ghcr.io/owner/sahebtelecom:latest}
+    image: ${APP_IMAGE:-ghcr.io/hargovind-git/sahebtelecom:latest}
     build: .
     restart: unless-stopped
     env_file: .env
