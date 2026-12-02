@@ -1,5 +1,57 @@
 # Running Saheb Telecom on Your Raspberry Pi 4
 
+This guide has two parts:
+- **[Test on your computer first](#test-on-your-computer-first)** — run everything locally before touching the Pi
+- **[Deploy on the Pi](#deploy-on-the-pi)** — go live
+
+---
+
+## Test on your computer first
+
+This runs the full app on your laptop or PC so you can check everything works before deploying to the Pi.
+
+### What you need
+
+- **Docker Desktop** installed: https://www.docker.com/products/docker-desktop/ (Windows or Mac)  
+  On Linux: `curl -fsSL https://get.docker.com | sh`
+
+### Steps
+
+**1. Get the code**
+```bash
+git clone https://github.com/hargovind-git/sahebtelecom.git
+cd sahebtelecom
+```
+
+**2. Create your local settings file**
+```bash
+cp .env.local.example .env
+```
+No changes needed — the defaults work for local testing.
+
+**3. Build and start**
+```bash
+docker compose -f compose.yaml -f compose.local.yml up -d --build
+```
+First time takes 5–10 minutes (downloading Python, installing packages). After that it's fast.
+
+**4. Create your login**
+```bash
+docker compose exec app python manage.py create_owner aneesh
+```
+
+**5. Open the app**  
+Go to **http://localhost:8080/erp/** in your browser.
+
+That's it. When you're done testing, stop everything with:
+```bash
+docker compose -f compose.yaml -f compose.local.yml down
+```
+
+---
+
+## Deploy on the Pi
+
 This guide walks you through getting the shop live on your Pi. It should take about 30 minutes the first time.
 
 ---
